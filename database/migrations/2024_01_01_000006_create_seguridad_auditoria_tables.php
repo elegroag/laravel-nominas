@@ -11,34 +11,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Roles del Sistema
-        Schema::create('rol', function (Blueprint $table) {
-            $table->id();
-            $table->string('codigo', 50)->unique();
-            $table->string('nombre', 100);
-            $table->text('descripcion')->nullable();
-        });
-
-        // Usuarios
-        Schema::create('usuario', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('empleado_id')->nullable()->constrained('empleado');
-            $table->string('username', 80)->unique();
-            $table->string('email', 150)->unique();
-            $table->string('password_hash', 255);
-            $table->boolean('activo')->default(true);
-            $table->timestampTz('ultimo_acceso')->nullable();
-            $table->foreignId('rol_id')->nullable()->constrained('rol');
-        });
-
-        // Asignación de Roles
-        Schema::create('usuario_rol', function (Blueprint $table) {
-            $table->foreignId('usuario_id')->constrained('usuario');
-            $table->foreignId('rol_id')->constrained('rol');
-            $table->foreignId('empresa_id')->nullable()->constrained('empresa');
-            $table->timestampTz('created_at')->default(now());
-            $table->primary(['usuario_id', 'rol_id', 'empresa_id']);
-        });
 
         // Auditoría y Seguridad
         Schema::create('audit_log', function (Blueprint $table) {
