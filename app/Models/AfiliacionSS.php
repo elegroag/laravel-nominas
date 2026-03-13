@@ -40,14 +40,14 @@ class AfiliacionSS extends Model
     {
         return $query->where(function ($q) {
             $q->whereNull('fecha_fin')
-              ->orWhere('fecha_fin', '>', now());
+                ->orWhere('fecha_fin', '>', now());
         });
     }
 
     public function scopeInactivas($query)
     {
         return $query->whereNotNull('fecha_fin')
-                    ->where('fecha_fin', '<=', now());
+            ->where('fecha_fin', '<=', now());
     }
 
     public function scopePorContrato($query, int $contratoId)
@@ -85,7 +85,7 @@ class AfiliacionSS extends Model
     public function scopePorRangoFechas($query, string $fechaInicio, string $fechaFin)
     {
         return $query->where('fecha_inicio', '>=', $fechaInicio)
-                    ->where('fecha_inicio', '<=', $fechaFin);
+            ->where('fecha_inicio', '<=', $fechaFin);
     }
 
     // Accessors
@@ -102,13 +102,13 @@ class AfiliacionSS extends Model
     public function getDescripcionCompletaAttribute(): string
     {
         $desc = $this->descripcion;
-        
+
         if ($this->num_afiliacion) {
             $desc .= " (N° {$this->num_afiliacion})";
         }
-        
+
         $desc .= " - {$this->estado_texto}";
-        
+
         return $desc;
     }
 
@@ -117,7 +117,7 @@ class AfiliacionSS extends Model
         if ($this->fecha_fin) {
             return "Del {$this->fecha_inicio->format('Y-m-d')} al {$this->fecha_fin->format('Y-m-d')}";
         }
-        
+
         return "Desde {$this->fecha_inicio->format('Y-m-d')}";
     }
 
@@ -148,7 +148,7 @@ class AfiliacionSS extends Model
         if (is_null($this->fecha_fin)) {
             return true;
         }
-        
+
         return $this->fecha_fin->isFuture();
     }
 
@@ -177,13 +177,13 @@ class AfiliacionSS extends Model
         return !empty($this->num_afiliacion);
     }
 
-    public function finalizar(string $fechaFin = null): void
+    public function finalizar(?string $fechaFin = null): void
     {
         $this->fecha_fin = $fechaFin ?? now()->toDateString();
         $this->save();
     }
 
-    public function reactivar(string $fechaInicio = null): void
+    public function reactivar(?string $fechaInicio = null): void
     {
         $this->fecha_inicio = $fechaInicio ?? now()->toDateString();
         $this->fecha_fin = null;
@@ -198,8 +198,8 @@ class AfiliacionSS extends Model
 
     public function estaVigenteEnFecha(string $fecha): bool
     {
-        return $fecha >= $this->fecha_inicio->format('Y-m-d') && 
-               ($this->fecha_fin === null || $fecha <= $this->fecha_fin->format('Y-m-d'));
+        return $fecha >= $this->fecha_inicio->format('Y-m-d') &&
+            ($this->fecha_fin === null || $fecha <= $this->fecha_fin->format('Y-m-d'));
     }
 
     public static function crearAfiliacion(int $contratoId, int $operadorId, ?string $numeroAfiliacion = null, ?string $fechaInicio = null): self
@@ -215,18 +215,18 @@ class AfiliacionSS extends Model
     public static function getAfiliacionesActivasPorContrato(int $contratoId): array
     {
         return static::porContrato($contratoId)
-                   ->activas()
-                   ->with('operadorSS')
-                   ->get()
-                   ->toArray();
+            ->activas()
+            ->with('operadorSS')
+            ->get()
+            ->toArray();
     }
 
     public static function getAfiliacionesPorTipoYContrato(int $contratoId, string $tipoOperador): ?self
     {
         return static::porContrato($contratoId)
-                   ->porTipoOperador($tipoOperador)
-                   ->activas()
-                   ->first();
+            ->porTipoOperador($tipoOperador)
+            ->activas()
+            ->first();
     }
 
     public static function getEPSDeContrato(int $contratoId): ?self

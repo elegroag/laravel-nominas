@@ -25,15 +25,17 @@
         },
         "types": [
             "vite/client",
+            "./resources/js/types/global.d.ts",
+            "./resources/js/types/types.d.ts",
             "node",
         ],
         "allowSyntheticDefaultImports": true
     },
     "include": [
-        "./resources/js/*",
         "./resources/js/**/*",
         "./resources/js/**/*.ts",
-        "./resources/js/**/*.vue"
+        "./resources/js/**/*.vue",
+        "./resources/js/**/*.d.ts"
     ],
     "exclude": [
         "node_modules",
