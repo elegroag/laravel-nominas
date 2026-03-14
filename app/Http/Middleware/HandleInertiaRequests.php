@@ -37,7 +37,10 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'user' => $request->user(),
+            'auth' => [
+                'user' => $request->user(),
+                'roles' => $request->user()?->roles()->pluck('name')->toArray() ?? []
+            ],
             'flash' => [
                 'message' => $request->input('message', null),
                 'type' => $request->input('type', 'success'), // success, error, warning, info

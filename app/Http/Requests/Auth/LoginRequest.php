@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Http\Requests\Auth;
+
+use Illuminate\Auth\Events\Lockout;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class LoginRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\Rule|array|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'username' => 'required|string',
+            'password' => 'required|string',
+            'remember' => 'boolean',
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array
+     */
+    public function messages(): array
+    {
+        return [
+            'username.required' => 'El nombre de usuario es obligatorio',
+            'password.required' => 'La contraseña es obligatoria',
+            'remember.boolean' => 'El campo recordar debe ser verdadero o falso',
+        ];
+    }
+
+    /**
+     * Attempt to authenticate the request's credentials.
+     *
+     * @return void
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function authenticate(): void
+    {
+        $this->ensureIsNotRateLimited();
+
+        // Verificar si el usuario existe y está activo
+        $user = \App\Models\Usuario::where('username', $this->username)->first();
+        
+        if (!$user) {
+            $this->incrementLoginAttempts();
+            throw ValidationException::withMessages([
+                'username' => 'Las credenciales proporcionadas no son correctas.',
+            ]);
+        }
+
+        if (!$user->activo) {
+            throw ValidationException::withMessages([
+                'username' => 'Tu cuenta ha sido desactivada. Contacta al administrador.',
+            ]);
+        }
+
+        // Intentar autenticación
+        if (!Auth::attempt($this->only('username', 'password'), $this->boolean('remember'))) {
+            $this->incrementLoginAttempts();
+            
+            // Registrar intento fallido
+            \Log::warning('Login attempt failed', [
+                'username' => $this->username,
+                'ip_address' => $this->ip(),
+                'user_agent' => $this->userAgent(),
+                'timestamp' => now(),
+                'reason' => 'Invalid credentials',
+            ]);
+
+            throw ValidationException::withMessages([
+                'username' => 'Las credenciales proporcionadas no son correctas.',
+            ]);
+        }
+
+        RateLimiter::clear($this->throttleKey());
+    }
+
+    /**
+     * Ensure the login request is not rate limited.
+     *
+     * @return void
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function ensureIsNotRateLimited(): void
+    {
+        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+            return;
+        }
+
+        event(new Lockout($this));
+
+        $seconds = RateLimiter::availableIn($this->throttleKey());
+
+        throw ValidationException::withMessages([
+            'username' => trans('auth.throttle', [
+                'seconds' => $seconds,
+                'minutes' => ceil($seconds / 60),
+            ]),
+        ]);
+    }
+
+    /**
+     * Increment the login attempts.
+     *
+     * @return void
+     */
+    protected function incrementLoginAttempts(): void
+    {
+        RateLimiter::hit($this->throttleKey(), 300); // 5 minutos de bloqueo
+    }
+
+    /**
+     * Get the rate limiting throttle key for the request.
+     *
+     * @return string
+     */
+    public function throttleKey(): string
+    {
+        return Str::lower($this->input('username')).'|'.$this->ip();
+    }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes(): array
+    {
+        return [
+            'username' => 'nombre de usuario',
+            'password' => 'contraseña',
+            'remember' => 'recordar sesión',
+        ];
+    }
+}
