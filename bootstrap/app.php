@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware('web')
                  ->prefix('modulos-principales')
                  ->group(base_path('routes/web/modulos_principales.php'));
+
+            Route::middleware('web')
+                 ->prefix('liquidaciones')
+                 ->group(base_path('routes/web/liquidaciones.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
