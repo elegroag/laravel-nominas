@@ -19,3 +19,4 @@ require __DIR__.'/web/parametrizacion.php';
 require __DIR__.'/web/usuarios.php';
 require __DIR__.'/web/usuario-roles.php';
 require __DIR__.'/web/profile.php';
+require __DIR__.'/web/deducciones_pagos.php';
