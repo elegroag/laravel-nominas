@@ -7,9 +7,17 @@ use Illuminate\Foundation\Configuration\Middleware;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
-        api: __DIR__ . '/../routes/api.php',
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
+        then: function () {
+            Route::middleware('web')
+                 ->prefix('conceptos-novedades')
+                 ->group(base_path('routes/web/conceptos_novedades.php'));
+
+            Route::middleware('web')
+                 ->prefix('modulos-principales')
+                 ->group(base_path('routes/web/modulos_principales.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
@@ -20,12 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SessionTimeout::class,
         ]);
 
-        $middleware->api(append: [
-            \App\Http\Middleware\SecurityHeaders::class,
-            \App\Http\Middleware\ApiRateLimit::class,
-        ]);
-
-        // Middleware de autenticación
+        // Middleware de alias
         $middleware->alias([
             'auth' => \App\Http\Middleware\Authenticate::class,
             'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
@@ -34,7 +37,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \App\Http\Middleware\PermissionMiddleware::class,
             '2fa' => \App\Http\Middleware\TwoFactorMiddleware::class,
             'audit' => \App\Http\Middleware\AuditMiddleware::class,
-            'rate.limit' => \App\Http\Middleware\ApiRateLimit::class,
         ]);
 
         // Middleware de grupo para rutas protegidas

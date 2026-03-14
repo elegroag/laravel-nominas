@@ -28,8 +28,8 @@ Sistema integral de gestión de nómina para COMFACA. El sistema se compone de 6
 - **MVC Pattern**: Controllers, Models, y Views separados
 - **Repository Pattern**: Para acceso a datos
 - **Service Layer**: Para lógica de negocio
-- **Resource Controllers**: Para API endpoints
-- **Inertia Responses**: Para renderizado de vistas
+- **🚨 NOTA IMPORTANTE**: El sistema está diseñado para funcionar **SIN modo API**. Todas las funcionalidades se implementarán a través de rutas web con Inertia.js para renderizado de vistas y respuestas JSON para llamadas AJAX desde el frontend. No se crearán controladores API separados ni rutas API dedicadas.
+- **Inertia Responses**: Para renderizado de vistas y respuestas JSON AJAX
 
 ### **Design Patterns**
 

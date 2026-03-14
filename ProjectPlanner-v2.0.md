@@ -19,9 +19,11 @@
 - UI: Tailwind CSS
 - Build Tool: Vite
 
-**Architecture**: Arquitectura modular con separación de responsabilidades siguiendo principios SOLID. Cada módulo tendrá sus propios controladores, modelos, vistas y rutas.
+**Architecture**: Arquitectura modular con separación de responsabilidades siguiendo principios SOLID. Cada módulo tendrá sus propios controladores, modelos, vistas y rutas. **El sistema NO usará modo API**, solo rutas web con Inertia para vistas y respuestas JSON para solicitudes AJAX.
 
 **Design Patterns**: Repository Pattern, Service Layer, Factory Pattern
+
+**🚨 NOTA IMPORTANTE**: El sistema está diseñado para funcionar **SIN modo API**. Todas las funcionalidades se implementarán a través de rutas web con Inertia.js para renderizado de vistas y respuestas JSON para llamadas AJAX desde el frontend. No se crearán controladores API separados ni rutas API dedicadas.
 
 ---
 
