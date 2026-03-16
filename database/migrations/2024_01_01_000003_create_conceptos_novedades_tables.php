@@ -23,7 +23,7 @@ return new class extends Migration
             $table->boolean('afecta_retfuente')->default(false);
             $table->smallInteger('orden_calculo')->default(100);
             $table->boolean('activo')->default(true);
-            $table->check('naturaleza IN (\'DEVENGADO\',\'DEDUCCION\')');
+            $table->timestamps();
         });
 
         Schema::create('concepto_empresa', function (Blueprint $table) {
@@ -33,6 +33,7 @@ return new class extends Migration
             $table->text('formula')->nullable();
             $table->decimal('valor_fijo', 15, 2)->nullable();
             $table->boolean('activo')->default(true);
+            $table->timestamps();
         });
 
         Schema::create('tipo_novedad', function (Blueprint $table) {
@@ -43,6 +44,7 @@ return new class extends Migration
             $table->foreignId('concepto_id')->nullable()->constrained('concepto');
             $table->boolean('requiere_soporte')->default(false);
             $table->boolean('descuenta_dias')->default(false);
+            $table->timestamps();
         });
 
         Schema::create('novedad', function (Blueprint $table) {
@@ -57,7 +59,7 @@ return new class extends Migration
             $table->string('estado', 20)->default('PENDIENTE');
             $table->text('observacion')->nullable();
             $table->integer('created_by'); // FK a usuario definida más adelante
-            $table->timestampTz('created_at')->default(now());
+            $table->timestamps();
         });
     }
 

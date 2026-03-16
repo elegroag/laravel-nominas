@@ -33,10 +33,8 @@ return new class extends Migration
             $table->text('two_factor_recovery_codes')->nullable();
             $table->timestamp('two_factor_confirmed_at')->nullable();
             $table->string('profile_photo_path', 2048)->nullable();
-            $table->timestampTz('created_at')->default(now());
-            $table->timestampTz('updated_at')->nullable();
-            $table->timestamps();
             $table->rememberToken();
+            $table->timestamps();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -58,9 +56,8 @@ return new class extends Migration
         Schema::create('usuario_rol', function (Blueprint $table) {
             $table->foreignId('usuario_id')->constrained('usuario');
             $table->foreignId('rol_id')->constrained('rol');
-            $table->foreignId('empresa_id')->nullable()->constrained('empresa');
             $table->timestampTz('created_at')->default(now());
-            $table->primary(['usuario_id', 'rol_id', 'empresa_id']);
+            $table->primary(['usuario_id', 'rol_id']);
         });
     }
 
@@ -69,7 +66,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('usuarios');
+        Schema::dropIfExists('usuario_rol');
+        Schema::dropIfExists('usuario');
+        Schema::dropIfExists('rol');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
     }

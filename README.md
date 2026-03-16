@@ -1,59 +1,103 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+## 🔧 **Solución: Instalar Driver PostgreSQL para PHP**
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+El error `could not find driver` indica que PHP no tiene instalado el driver para PostgreSQL. Basado en tu sistema (Fedora) y el archivo compose.yml que muestra PostgreSQL 17, necesitas instalar las siguientes dependencias:
 
-## About Laravel
+### 📦 **Comandos de Instalación**
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+```bash
+# 1. Actualizar repositorios
+sudo dnf update
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+# 2. Instalar PHP PostgreSQL extensions
+sudo dnf install php-pgsql php-pdo
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+# 3. Si usas PHP 8.4 específicamente
+sudo dnf install php84-pgsql php84-pdo
 
-## Learning Laravel
+# 4. Si las extensiones anteriores no funcionan, instalar el paquete completo
+sudo dnf install php84-pgsql
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+# 5. Reiniciar el servidor web (si usas Apache/Nginx)
+sudo systemctl restart httpd
+# o
+sudo systemctl restart nginx
+sudo systemctl restart php-fpm
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 🔍 **Verificación Post-Instalación**
 
-## Laravel Sponsors
+```bash
+# Verificar que las extensiones estén cargadas
+php -m | grep -i pdo
+php -m | grep -i pgsql
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# Verificar información de PDO
+php -i | grep -i pdo
+```
 
-### Premium Partners
+### 🐳 **Configuración Docker (Alternativa)**
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Si prefieres usar Docker para evitar problemas de dependencias:
 
-## Contributing
+```bash
+# Crear un contenedor PHP con PostgreSQL
+docker run --rm -it \
+  -v $(pwd):/app \
+  -w /app \
+  php:8.4-cli \
+  bash
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# Dentro del contenedor, instalar extensiones
+docker-php-ext-install pdo_pgsql pgsql
+```
 
-## Code of Conduct
+### ⚙️ **Configuración Adicional**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Después de instalar, verifica tu archivo [.env](cci:7://file:///home/elegro/proyectos/php/php84/www/laravel-nominas/comfaca-nominas/.env:0:0-0:0):
 
-## Security Vulnerabilities
+```bash
+# Asegúrate de que la configuración sea correcta
+DB_CONNECTION=pgsql
+DB_HOST=
+DB_PORT=5432
+DB_DATABASE=
+DB_USERNAME=
+DB_PASSWORD=
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 🔄 **Probar Conexión**
 
-## License
+```bash
+# Probar la conexión a la base de datos
+php artisan tinker
+> DB::connection('pgsql')->getPdo();
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 📋 **Paquetes Recomendados para Laravel + PostgreSQL**
+
+```bash
+# Instalación completa para desarrollo Laravel
+sudo dnf install \
+  php84 \
+  php84-pgsql \
+  php84-pdo \
+  php84-mbstring \
+  php84-xml \
+  php84-tokenizer \
+  php84-bcmath \
+  php84-ctype \
+  php84-fileinfo \
+  php84-json \
+  php84-curl \
+  php84-zip \
+  php84-gd \
+  php84-intl \
+  php84-opcache \
+  composer
+```
+
+**Después de instalar las extensiones, reinicia PHP y prueba nuevamente:**
+
+```bash
+php artisan migrate
+```

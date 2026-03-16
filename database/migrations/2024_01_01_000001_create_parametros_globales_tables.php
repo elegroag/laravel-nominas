@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('razon_social', 200);
             $table->char('codigo_pais', 2);
             $table->boolean('activo')->default(true);
-            $table->timestampTz('created_at')->default(now());
+            $table->timestamps();
         });
 
         Schema::create('centro_costo', function (Blueprint $table) {
@@ -27,6 +27,7 @@ return new class extends Migration
             $table->string('nombre', 150);
             $table->foreignId('padre_id')->nullable()->constrained('centro_costo');
             $table->boolean('activo')->default(true);
+            $table->timestamps();
         });
 
         Schema::create('cargo', function (Blueprint $table) {
@@ -36,6 +37,7 @@ return new class extends Migration
             $table->string('nombre', 150);
             $table->smallInteger('nivel')->default(1);
             $table->boolean('activo')->default(true);
+            $table->timestamps();
         });
 
         Schema::create('tipo_contrato', function (Blueprint $table) {
@@ -44,6 +46,7 @@ return new class extends Migration
             $table->string('nombre', 100);
             $table->boolean('aplica_prestaciones')->default(true);
             $table->boolean('aplica_seguridad')->default(true);
+            $table->timestamps();
         });
 
         Schema::create('periodo_nomina', function (Blueprint $table) {
@@ -53,6 +56,7 @@ return new class extends Migration
             $table->date('fecha_inicio');
             $table->date('fecha_fin');
             $table->string('estado', 20)->default('ABIERTO'); // ABIERTO | LIQUIDADO | CERRADO
+            $table->timestamps();
         });
 
         Schema::create('tabla_parametro', function (Blueprint $table) {
@@ -62,6 +66,7 @@ return new class extends Migration
             $table->date('vigencia_ini');
             $table->date('vigencia_fin')->nullable();
             $table->text('descripcion')->nullable();
+            $table->timestamps();
         });
     }
 

@@ -23,6 +23,7 @@ return new class extends Migration
             $table->char('genero', 1); // M | F | N
             $table->string('email', 150)->unique()->nullable();
             $table->string('telefono', 30)->nullable();
+            $table->timestamps();
         });
 
         Schema::create('contrato', function (Blueprint $table) {
@@ -37,8 +38,7 @@ return new class extends Migration
             $table->decimal('salario_base', 15, 2);
             $table->string('tipo_salario', 20)->default('ORDINARIO'); // ORDINARIO | INTEGRAL
             $table->string('estado', 20)->default('ACTIVO'); // ACTIVO | SUSPENDIDO | RETIRADO
-            $table->check('salario_base > 0');
-            $table->check('fecha_fin IS NULL OR fecha_fin > fecha_ingreso');
+            $table->timestamps();
         });
 
         Schema::create('banco_empleado', function (Blueprint $table) {
@@ -48,6 +48,7 @@ return new class extends Migration
             $table->string('tipo_cuenta', 20); // AHORROS | CORRIENTE
             $table->string('num_cuenta', 30); // Almacenamiento encriptado sugerido
             $table->boolean('principal')->default(true);
+            $table->timestamps();
         });
     }
 
