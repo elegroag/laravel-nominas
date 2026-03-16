@@ -208,9 +208,14 @@ class NovedadRequest extends FormRequest
     /**
      * Get the validated data with additional processing.
      */
-    public function validated(): array
+    public function validated($key = null, $default = null): array
     {
-        $validated = parent::validated();
+        $validated = parent::validated($key, $default);
+
+        // Si se solicita una clave específica, devolverla sin procesamiento adicional
+        if ($key !== null) {
+            return $validated;
+        }
 
         // Para horas extra, establecer valor manual como null si hay cantidad
         $tipoNovedad = \App\Models\TipoNovedad::find($validated['tipo_novedad_id']);

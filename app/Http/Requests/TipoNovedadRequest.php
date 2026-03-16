@@ -147,9 +147,14 @@ class TipoNovedadRequest extends FormRequest
     /**
      * Get the validated data with additional processing.
      */
-    public function validated(): array
+    public function validated($key = null, $default = null): array
     {
-        $validated = parent::validated();
+        $validated = parent::validated($key, $default);
+
+        // Si se solicita una clave específica, devolverla sin procesamiento adicional
+        if ($key !== null) {
+            return $validated;
+        }
 
         // Para horas extra sin concepto, establecer como null
         if ($validated['categoria'] === 'HE' && empty($validated['concepto_id'])) {

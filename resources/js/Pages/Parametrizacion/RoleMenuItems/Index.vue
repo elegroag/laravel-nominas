@@ -584,9 +584,7 @@ const hasActivePermissions = (role: Role) => {
                                             v-if="role.menu_items.length > 5"
                                             class="text-xs text-gray-500"
                                         >
-                                            +{{
-                                                role.menu_items.length - 5
-                                            }}
+                                            +{{ role.menu_items.length - 5 }}
                                             más
                                         </span>
                                     </div>
@@ -614,76 +612,81 @@ const hasActivePermissions = (role: Role) => {
                                 No se encontraron roles
                             </h3>
                             <p class="mt-1 text-sm text-gray-500">
-                    </div>
+                                No hay roles disponibles para mostrar.
+                            </p>
+                        </div>
 
-                    <!-- Pagination -->
-                    <div
-                        v-if="hasRoles && props.roles.meta.last_page > 1"
-                        class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6"
-                    >
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1 flex justify-between sm:hidden">
-                                <Link
-                                    :href="props.roles.links.prev?.url"
-                                    class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                        <!-- Pagination -->
+                        <div
+                            v-if="hasRoles && props.roles.meta.last_page > 1"
+                            class="bg-white px-4 py-3 border-t border-gray-200 sm:px-6"
+                        >
+                            <div class="flex items-center justify-between">
+                                <div
+                                    class="flex-1 flex justify-between sm:hidden"
                                 >
-                                    Anterior
-                                </Link>
-                                <Link
-                                    :href="props.roles.links.next?.url"
-                                    class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
-                                >
-                                    Siguiente
-                                </Link>
-                            </div>
-                            <div
-                                class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between"
-                            >
-                                <div>
-                                    <p class="text-sm text-gray-700">
-                                        Mostrando
-                                        <span class="font-medium">{{
-                                            props.roles.meta.from
-                                        }}</span>
-                                        a
-                                        <span class="font-medium">{{
-                                            props.roles.meta.to
-                                        }}</span>
-                                        de
-                                        <span class="font-medium">{{
-                                            props.roles.meta.total
-                                        }}</span>
-                                        resultados
-                                    </p>
-                                </div>
-                                <div>
-                                    <nav
-                                        class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+                                    <Link
+                                        :href="props.roles.links.prev?.url"
+                                        class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
                                     >
-                                        <template
-                                            v-for="link in props.roles.links
-                                                .links"
-                                            :key="link.label"
+                                        Anterior
+                                    </Link>
+                                    <Link
+                                        :href="props.roles.links.next?.url"
+                                        class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                                    >
+                                        Siguiente
+                                    </Link>
+                                </div>
+                                <div
+                                    class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between"
+                                >
+                                    <div>
+                                        <p class="text-sm text-gray-700">
+                                            Mostrando
+                                            <span class="font-medium">{{
+                                                props.roles.meta.from
+                                            }}</span>
+                                            a
+                                            <span class="font-medium">{{
+                                                props.roles.meta.to
+                                            }}</span>
+                                            de
+                                            <span class="font-medium">{{
+                                                props.roles.meta.total
+                                            }}</span>
+                                            resultados
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <nav
+                                            class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
                                         >
-                                            <Link
-                                                v-if="link.url"
-                                                :href="link.url"
-                                                :class="{
-                                                    'bg-blue-50 border-blue-500 text-blue-600':
-                                                        link.active,
-                                                    'bg-white border-gray-300 text-gray-500 hover:bg-gray-50':
-                                                        !link.active,
-                                                }"
-                                                class="relative inline-flex items-center px-4 py-2 border text-sm font-medium"
-                                                v-html="link.label"
-                                            />
-                                            <span
-                                                v-else
-                                                class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-gray-100 text-sm font-medium text-gray-700"
-                                                v-html="link.label"
-                                            />
-                                        </template>
-                                    </nav>
+                                            <template
+                                                v-for="link in props.roles.links
+                                                    .links"
+                                                :key="link.label"
+                                            >
+                                                <Link
+                                                    v-if="link.url"
+                                                    :href="link.url"
+                                                    :class="{
+                                                        'bg-blue-50 border-blue-500 text-blue-600':
+                                                            link.active,
+                                                        'bg-white border-gray-300 text-gray-500 hover:bg-gray-50':
+                                                            !link.active,
+                                                    }"
+                                                    class="relative inline-flex items-center px-4 py-2 border text-sm font-medium"
+                                                    v-html="link.label"
+                                                />
+                                                <span
+                                                    v-else
+                                                    class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-gray-100 text-sm font-medium text-gray-700"
+                                                    v-html="link.label"
+                                                />
+                                            </template>
+                                        </nav>
+                                    </div>
                                 </div>
                             </div>
                         </div>
