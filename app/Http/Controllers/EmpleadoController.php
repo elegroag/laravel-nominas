@@ -17,6 +17,7 @@ use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class EmpleadoController extends Controller
 {
@@ -84,9 +85,16 @@ class EmpleadoController extends Controller
             }
         }
 
-        $empleados = $query->orderBy('primer_apellido')
-                          ->orderBy('primer_nombre')
-                          ->paginate(15);
+        $empleados = $query->with([
+            'contratoActivo.empresa',
+            'contratoActivo.cargo',
+            'contratoActivo.centroCosto',
+            'contratoActivo.tipoContrato',
+            'bancoPrincipal'
+        ])
+        ->orderBy('primer_apellido')
+        ->orderBy('primer_nombre')
+        ->paginate(15);
 
         // Cargar datos adicionales para filtros
         $empresas = Empresa::where('activo', true)->orderBy('razon_social')->get();
@@ -167,7 +175,7 @@ class EmpleadoController extends Controller
         ]);
 
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             // Crear empleado
             $empleado = Empleado::create($validated);
@@ -182,14 +190,14 @@ class EmpleadoController extends Controller
                 $empleado->contratos()->create($contratoData);
             }
 
-            \DB::commit();
+            DB::commit();
 
             return redirect()
                 ->route('empleados.show', $empleado)
                 ->with('success', 'Empleado creado exitosamente');
 
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
 
             return redirect()
                 ->back()

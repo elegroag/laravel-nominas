@@ -54,8 +54,8 @@ interface Props {
             last_page: number;
             per_page: number;
             total: number;
-            from?: number;
-            to?: number;
+            from?: number | null;
+            to?: number | null;
         };
     };
     filters: {
@@ -166,6 +166,19 @@ const getGeneroIcon = (genero?: string) => {
 const formatearDocumento = (tipoDoc: string, numDoc: string) => {
     return `${tipoDoc} ${numDoc}`;
 };
+
+const getIconPath = (
+    iconName: "user" | "briefcase" | "question-mark-circle",
+) => {
+    const icons = {
+        user: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
+        briefcase:
+            "M21 13.255A13.18 13.18 0 0112 21c-4.47 0-8.268-2.943-9.543-7a13.18 13.18 0 019.543-7A13.18 13.18 0 0121 13.255z",
+        "question-mark-circle":
+            "M8.228 9c.549-1.335 1.874-2.25 3.272-2.25 1.926 0 3.5 1.574 3.5 3.5 0 1.393-.811 2.595-1.988 3.158l-1.772.842c-.418.199-.774.414-1.047.637-.273.223-.418.414-.418.583v.19h-3v-.19c0-.811.369-1.543 1.107-2.206.738-.663 1.647-1.207 2.727-1.632.549-.199.964-.414-1.246.637.282-.223.423-.414.423-.583 0-.549-.451-1-1-1s-1 .451-1 1H7c0-1.657 1.343-3 3-3s3 1.343 3 3c0 .811-.369 1.543-1.107 2.206-.738.663-1.647-1.207 2.727-1.632-.549.199-.964.414-1.246.637-.282.223.423-.414.423-.583v.19h-3v-.19c0-.811.369-1.543 1.107-2.206.738-.663 1.647-1.207 2.727-1.632z",
+    };
+    return icons[iconName] || icons["question-mark-circle"];
+};
 </script>
 
 <template>
@@ -272,7 +285,7 @@ const formatearDocumento = (tipoDoc: string, numDoc: string) => {
                         >
                             <option value="">Todas</option>
                             <option
-                                v-for="empresa in empresas"
+                                v-for="empresa in props.empresas"
                                 :key="empresa.id"
                                 :value="empresa.id"
                             >
@@ -293,7 +306,7 @@ const formatearDocumento = (tipoDoc: string, numDoc: string) => {
                         >
                             <option value="">Todos</option>
                             <option
-                                v-for="cargo in cargos"
+                                v-for="cargo in props.cargos"
                                 :key="cargo.id"
                                 :value="cargo.id"
                             >
@@ -660,15 +673,15 @@ const formatearDocumento = (tipoDoc: string, numDoc: string) => {
                             <p class="text-sm text-gray-700">
                                 Mostrando
                                 <span class="font-medium">{{
-                                    props.empleados.meta.from || 0
+                                    props.empleados.meta?.from || 0
                                 }}</span>
                                 a
                                 <span class="font-medium">{{
-                                    props.empleados.meta.to || 0
+                                    props.empleados.meta?.to || 0
                                 }}</span>
                                 de
                                 <span class="font-medium">{{
-                                    props.empleados.meta.total
+                                    props.empleados.meta?.total || 0
                                 }}</span>
                                 resultados
                             </p>
@@ -698,16 +711,3 @@ const formatearDocumento = (tipoDoc: string, numDoc: string) => {
         </div>
     </div>
 </template>
-
-<script lang="ts">
-const getIconPath = (iconName: string) => {
-    const icons = {
-        user: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
-        briefcase:
-            "M21 13.255A13.18 13.18 0 0112 21c-4.47 0-8.268-2.943-9.543-7a13.18 13.18 0 019.543-7A13.18 13.18 0 0121 13.255z",
-        "question-mark-circle":
-            "M8.228 9c.549-1.335 1.874-2.25 3.272-2.25 1.926 0 3.5 1.574 3.5 3.5 0 1.393-.811 2.595-1.988 3.158l-1.772.842c-.418.199-.774.414-1.047.637-.273.223-.418.414-.418.583v.19h-3v-.19c0-.811.369-1.543 1.107-2.206.738-.663 1.647-1.207 2.727-1.632.549-.199.964-.414 1.246-.637.282-.223.423-.414.423-.583 0-.549-.451-1-1-1s-1 .451-1 1H7c0-1.657 1.343-3 3-3s3 1.343 3 3c0 .811-.369 1.543-1.107 2.206-.738.663-1.647 1.207-2.727 1.632-.549.199-.964.414-1.246.637-.282.223-.423.414-.423.583v.19h-3v-.19c0-.811.369-1.543 1.107-2.206.738-.663 1.647-1.207 2.727-1.632z",
-    };
-    return icons[iconName] || icons["question-mark-circle"];
-};
-</script>
