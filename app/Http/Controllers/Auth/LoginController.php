@@ -95,7 +95,7 @@ class LoginController extends Controller
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'timestamp' => now(),
-            'username' => $request->get('username'),
+            'username' => $request->input('username'),
         ];
 
         if ($success && $user) {
@@ -155,7 +155,7 @@ class LoginController extends Controller
     {
         // Implementar lógica de desbloqueo si es necesario
         // Por ejemplo: enviar email de recuperación, verificar código, etc.
-        
+
         return redirect()->route('login')
             ->with('info', 'Se ha enviado un correo de recuperación a tu dirección de email.');
     }
@@ -212,7 +212,7 @@ class LoginController extends Controller
     {
         // Implementar verificación del código 2FA
         // Esto depende de la implementación específica (Google Authenticator, SMS, etc.)
-        
+
         // Por ahora, retornar true si el usuario no tiene 2FA configurado
         if (!$user->two_factor_secret) {
             return true;

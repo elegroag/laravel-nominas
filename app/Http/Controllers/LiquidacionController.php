@@ -36,7 +36,7 @@ class LiquidacionController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->whereHas('empresa', function ($subQuery) use ($search) {
                     $subQuery->where('razon_social', 'like', "%{$search}%");
@@ -48,19 +48,19 @@ class LiquidacionController extends Controller
         }
 
         if ($request->filled('empresa_id')) {
-            $query->where('empresa_id', $request->get('empresa_id'));
+            $query->where('empresa_id', $request->input('empresa_id'));
         }
 
         if ($request->filled('periodo_id')) {
-            $query->where('periodo_id', $request->get('periodo_id'));
+            $query->where('periodo_id', $request->input('periodo_id'));
         }
 
         if ($request->filled('tipo')) {
-            $query->where('tipo', $request->get('tipo'));
+            $query->where('tipo', $request->input('tipo'));
         }
 
         if ($request->filled('estado')) {
-            $query->where('estado', $request->get('estado'));
+            $query->where('estado', $request->input('estado'));
         }
 
         $liquidaciones = $query->orderBy('created_at', 'desc')
@@ -187,7 +187,7 @@ class LiquidacionController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
@@ -347,7 +347,7 @@ class LiquidacionController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
@@ -427,7 +427,7 @@ class LiquidacionController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'Error al calcular la liquidación',
@@ -551,7 +551,7 @@ class LiquidacionController extends Controller
      */
     public function exportar(Request $request, Liquidacion $liquidacion): JsonResponse
     {
-        $format = $request->get('format', 'excel');
+        $format = $request->input('format', 'excel');
 
         try {
             // Aquí iría la lógica de exportación
@@ -601,12 +601,12 @@ class LiquidacionController extends Controller
         }
 
         // Ordenamiento
-        $sortBy = $request->get('sort_by', 'created_at');
-        $sortOrder = $request->get('sort_order', 'desc');
+        $sortBy = $request->input('sort_by', 'created_at');
+        $sortOrder = $request->input('sort_order', 'desc');
         $query->orderBy($sortBy, $sortOrder);
 
         // Paginación
-        $perPage = $request->get('per_page', 15);
+        $perPage = $request->input('per_page', 15);
         $liquidaciones = $query->paginate($perPage);
 
         return response()->json([
@@ -684,7 +684,7 @@ class LiquidacionController extends Controller
     {
         // Implementación básica del cálculo
         // Aquí iría la lógica completa del motor de fórmulas
-        
+
         if (!$concepto->activo) {
             return 0;
         }

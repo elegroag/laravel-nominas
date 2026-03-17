@@ -439,8 +439,8 @@ class ConceptoController extends Controller
      */
     public function search(Request $request): JsonResponse
     {
-        $query = $request->get('q', '');
-        $limit = $request->get('limit', 10);
+        $query = $request->input('q', '');
+        $limit = $request->input('limit', 10);
 
         $conceptos = Concepto::where('codigo', 'like', '%' . $query . '%')
             ->orWhere('nombre', 'like', '%' . $query . '%')
@@ -532,7 +532,7 @@ class ConceptoController extends Controller
             $errores = $this->service->validarReglasConcepto([
                 'formula' => $request->formula,
                 'base_calculo' => $request->base_calculo,
-                'naturaleza' => $request->get('naturaleza', 'DEVENGADO'),
+                'naturaleza' => $request->input('naturaleza', 'DEVENGADO'),
             ]);
 
             if (empty($errores)) {
@@ -568,7 +568,7 @@ class ConceptoController extends Controller
 
         try {
             $contrato = $request->user()->contratos()->findOrFail($request->contrato_id);
-            $variables = $request->get('variables', []);
+            $variables = $request->input('variables', []);
 
             $valor = $this->service->calcularValorConcepto($concepto, $contrato, $variables);
 
@@ -624,8 +624,8 @@ class ConceptoController extends Controller
     public function export(Request $request): JsonResponse
     {
         try {
-            $format = $request->get('format', 'excel');
-            $filters = $request->get('filters', []);
+            $format = $request->input('format', 'excel');
+            $filters = $request->input('filters', []);
 
             // Aquí iría la lógica de exportación
             // Por ahora retornamos una respuesta de éxito
@@ -896,12 +896,12 @@ class ConceptoController extends Controller
         }
 
         // Ordenamiento
-        $sortBy = $request->get('sort_by', 'orden_calculo');
-        $sortOrder = $request->get('sort_order', 'asc');
+        $sortBy = $request->input('sort_by', 'orden_calculo');
+        $sortOrder = $request->input('sort_order', 'asc');
         $query->orderBy($sortBy, $sortOrder);
 
         // Paginación
-        $perPage = $request->get('per_page', 15);
+        $perPage = $request->input('per_page', 15);
         $conceptos = $query->paginate($perPage);
 
         return response()->json([

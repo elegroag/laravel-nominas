@@ -24,7 +24,7 @@ class LiquidacionDefinitivaController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->whereHas('contrato.empleado', function ($q) use ($search) {
                 $q->where('primer_nombre', 'ilike', "%{$search}%")
                   ->orWhere('primer_apellido', 'ilike', "%{$search}%")
@@ -33,25 +33,25 @@ class LiquidacionDefinitivaController extends Controller
         }
 
         if ($request->filled('estado')) {
-            $query->where('estado', $request->get('estado'));
+            $query->where('estado', $request->input('estado'));
         }
 
         if ($request->filled('causa_retiro')) {
-            $query->where('causa_retiro', $request->get('causa_retiro'));
+            $query->where('causa_retiro', $request->input('causa_retiro'));
         }
 
         if ($request->filled('empresa_id')) {
             $query->whereHas('contrato', function ($q) use ($request) {
-                $q->where('empresa_id', $request->get('empresa_id'));
+                $q->where('empresa_id', $request->input('empresa_id'));
             });
         }
 
         if ($request->filled('fecha_inicio')) {
-            $query->whereDate('fecha_retiro', '>=', $request->get('fecha_inicio'));
+            $query->whereDate('fecha_retiro', '>=', $request->input('fecha_inicio'));
         }
 
         if ($request->filled('fecha_fin')) {
-            $query->whereDate('fecha_retiro', '<=', $request->get('fecha_fin'));
+            $query->whereDate('fecha_retiro', '<=', $request->input('fecha_fin'));
         }
 
         $liquidaciones = $query->orderBy('fecha_retiro', 'desc')
@@ -71,7 +71,7 @@ class LiquidacionDefinitivaController extends Controller
     {
         $contrato = null;
         if ($request->filled('contrato_id')) {
-            $contrato = Contrato::with('empleado', 'empresa')->find($request->get('contrato_id'));
+            $contrato = Contrato::with('empleado', 'empresa')->find($request->input('contrato_id'));
         }
 
         return Inertia::render('LiquidacionesDefinitivas/Create', [
@@ -96,10 +96,10 @@ class LiquidacionDefinitivaController extends Controller
         ]);
 
         // Calcular total neto
-        $validated['total_neto'] = $validated['total_cesantias'] + 
-                                 $validated['total_intereses'] + 
-                                 $validated['total_prima'] + 
-                                 $validated['total_vacaciones'] + 
+        $validated['total_neto'] = $validated['total_cesantias'] +
+                                 $validated['total_intereses'] +
+                                 $validated['total_prima'] +
+                                 $validated['total_vacaciones'] +
                                  ($validated['total_indemnizacion'] ?? 0);
 
         $validated['estado'] = 'CALCULADA';
@@ -172,10 +172,10 @@ class LiquidacionDefinitivaController extends Controller
         ]);
 
         // Recalcular total neto
-        $validated['total_neto'] = $validated['total_cesantias'] + 
-                                 $validated['total_intereses'] + 
-                                 $validated['total_prima'] + 
-                                 $validated['total_vacaciones'] + 
+        $validated['total_neto'] = $validated['total_cesantias'] +
+                                 $validated['total_intereses'] +
+                                 $validated['total_prima'] +
+                                 $validated['total_vacaciones'] +
                                  ($validated['total_indemnizacion'] ?? 0);
 
         $liquidacionDefinitiva->update($validated);
@@ -225,7 +225,7 @@ class LiquidacionDefinitivaController extends Controller
         ]);
 
         $contrato = Contrato::with(['empleado', 'empresa'])->find($validated['contrato_id']);
-        
+
         if (!$contrato) {
             return response()->json([
                 'success' => false,
@@ -240,13 +240,13 @@ class LiquidacionDefinitivaController extends Controller
         $diasTrabajados = $fechaInicio->diffInDays($fechaRetiro);
 
         $salarioBase = $contrato->salario_base;
-        
+
         // Cálculos básicos (deberían implementarse según normativa colombiana)
         $cesantias = ($salarioBase * $diasTrabajados) / 360;
         $interesesCesantias = $cesantias * 0.12 * ($diasTrabajados / 360);
         $primaServicios = ($salarioBase * $diasTrabajados) / 360;
         $vacaciones = ($salarioBase * $diasTrabajados) / 720;
-        
+
         // Cálculo de indemnización según causa
         $indemnizacion = 0;
         if (in_array($validated['causa_retiro'], ['DESPIDO_SIN_JUSTA_CAUSA', 'TERMINACION_UNILATERAL'])) {

@@ -25,7 +25,7 @@ class TipoContratoController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function (Builder $q) use ($search) {
                 $q->conCodigo($search)
                   ->orConNombre($search);
@@ -33,15 +33,15 @@ class TipoContratoController extends Controller
         }
 
         if ($request->filled('aplica_prestaciones')) {
-            $query->where('aplica_prestaciones', $request->get('aplica_prestaciones'));
+            $query->where('aplica_prestaciones', $request->input('aplica_prestaciones'));
         }
 
         if ($request->filled('aplica_seguridad')) {
-            $query->where('aplica_seguridad', $request->get('aplica_seguridad'));
+            $query->where('aplica_seguridad', $request->input('aplica_seguridad'));
         }
 
         if ($request->filled('tipo')) {
-            switch ($request->get('tipo')) {
+            switch ($request->input('tipo')) {
                 case 'laboral':
                     $query->laborales();
                     break;
@@ -61,7 +61,7 @@ class TipoContratoController extends Controller
         }
 
         if ($request->filled('con_contratos')) {
-            if ($request->get('con_contratos')) {
+            if ($request->input('con_contratos')) {
                 $query->conContratos();
             } else {
                 $query->whereDoesntHave('contratos');
@@ -69,8 +69,8 @@ class TipoContratoController extends Controller
         }
 
         if ($request->filled('ordenar_por')) {
-            $direccion = $request->get('direccion', 'asc');
-            switch ($request->get('ordenar_por')) {
+            $direccion = $request->input('direccion', 'asc');
+            switch ($request->input('ordenar_por')) {
                 case 'codigo':
                     $query->orderBy('codigo', $direccion);
                     break;
@@ -133,7 +133,7 @@ class TipoContratoController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             $tipoContrato = TipoContrato::create($data);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -232,7 +232,7 @@ class TipoContratoController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             $tipoContrato->update($data);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -289,7 +289,7 @@ class TipoContratoController extends Controller
         try {
             if (!$tipoContrato->puedeSerEliminado()) {
                 $message = 'No se puede eliminar el tipo de contrato. Tiene contratos asociados.';
-                
+
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json([
                         'success' => false,
@@ -339,8 +339,8 @@ class TipoContratoController extends Controller
      */
     public function options(Request $request): JsonResponse
     {
-        $soloLaborales = $request->get('solo_laborales');
-        
+        $soloLaborales = $request->input('solo_laborales');
+
         if ($soloLaborales !== null) {
             $soloLaborales = filter_var($soloLaborales, FILTER_VALIDATE_BOOLEAN);
         }
@@ -450,7 +450,7 @@ class TipoContratoController extends Controller
     public function dashboard(Request $request): JsonResponse
     {
         $stats = TipoContrato::getEstadisticas();
-        
+
         $dashboard = [
             'total_tipos' => $stats['total'],
             'laborales' => $stats['laborales'],

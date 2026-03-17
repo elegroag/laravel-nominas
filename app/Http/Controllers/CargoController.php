@@ -27,11 +27,11 @@ class CargoController extends Controller
 
         // Filtros
         if ($request->filled('empresa_id')) {
-            $query->porEmpresa($request->get('empresa_id'));
+            $query->porEmpresa($request->input('empresa_id'));
         }
 
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function (Builder $q) use ($search) {
                 $q->conCodigo($search)
                   ->orConNombre($search);
@@ -39,16 +39,16 @@ class CargoController extends Controller
         }
 
         if ($request->filled('activo')) {
-            $query->where('activo', $request->get('activo'));
+            $query->where('activo', $request->input('activo'));
         }
 
         if ($request->filled('nivel')) {
-            $query->porNivel($request->get('nivel'));
+            $query->porNivel($request->input('nivel'));
         }
 
         if ($request->filled('ordenar_por')) {
-            $direccion = $request->get('direccion', 'asc');
-            switch ($request->get('ordenar_por')) {
+            $direccion = $request->input('direccion', 'asc');
+            switch ($request->input('ordenar_por')) {
                 case 'nivel':
                     $query->orderBy('nivel', $direccion);
                     break;
@@ -95,7 +95,7 @@ class CargoController extends Controller
      */
     public function create(Request $request): Response
     {
-        $empresaId = $request->get('empresa_id');
+        $empresaId = $request->input('empresa_id');
 
         return Inertia::render('Cargos/Create', [
             'empresas' => Empresa::activos()->orderBy('razon_social')->get(),
@@ -117,7 +117,7 @@ class CargoController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             $cargo = Cargo::create($data);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -221,7 +221,7 @@ class CargoController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             $cargo->update($data);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -278,7 +278,7 @@ class CargoController extends Controller
         try {
             if (!$cargo->puedeSerEliminado()) {
                 $message = 'No se puede eliminar el cargo. Tiene contratos asociados.';
-                
+
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json([
                         'success' => false,
@@ -329,8 +329,8 @@ class CargoController extends Controller
     public function toggleStatus(Cargo $cargo, Request $request): JsonResponse|RedirectResponse
     {
         try {
-            $action = $request->get('action', 'toggle');
-            
+            $action = $request->input('action', 'toggle');
+
             if ($action === 'activate') {
                 $cargo->activar();
                 $message = 'Cargo activado exitosamente.';
@@ -374,8 +374,8 @@ class CargoController extends Controller
     public function changeLevel(Cargo $cargo, Request $request): JsonResponse|RedirectResponse
     {
         try {
-            $nuevoNivel = $request->get('nivel');
-            
+            $nuevoNivel = $request->input('nivel');
+
             $cargo->cambiarNivel($nuevoNivel);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -409,8 +409,8 @@ class CargoController extends Controller
      */
     public function options(Request $request): JsonResponse
     {
-        $empresaId = $request->get('empresa_id');
-        
+        $empresaId = $request->input('empresa_id');
+
         if (!$empresaId) {
             return response()->json([
                 'success' => false,
@@ -431,8 +431,8 @@ class CargoController extends Controller
      */
     public function hierarchy(Request $request): JsonResponse
     {
-        $empresaId = $request->get('empresa_id');
-        
+        $empresaId = $request->input('empresa_id');
+
         if (!$empresaId) {
             return response()->json([
                 'success' => false,
@@ -465,8 +465,8 @@ class CargoController extends Controller
      */
     public function statistics(Request $request): JsonResponse
     {
-        $empresaId = $request->get('empresa_id');
-        
+        $empresaId = $request->input('empresa_id');
+
         if ($empresaId) {
             $stats = Cargo::getEstadisticasPorEmpresa($empresaId);
         } else {
@@ -514,7 +514,7 @@ class CargoController extends Controller
     {
         $empresaId = request()->get('empresa_id');
         $cargo = new Cargo();
-        
+
         return $cargo->getReglasValidacion($empresaId);
     }
 

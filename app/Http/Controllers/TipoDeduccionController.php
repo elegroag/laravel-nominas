@@ -19,7 +19,7 @@ class TipoDeduccionController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('codigo', 'ilike', "%{$search}%")
                   ->orWhere('nombre', 'ilike', "%{$search}%");

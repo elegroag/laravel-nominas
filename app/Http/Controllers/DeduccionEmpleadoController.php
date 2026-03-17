@@ -24,7 +24,7 @@ class DeduccionEmpleadoController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->whereHas('contrato.empleado', function ($q) use ($search) {
                 $q->where('primer_nombre', 'ilike', "%{$search}%")
                   ->orWhere('primer_apellido', 'ilike', "%{$search}%")
@@ -33,7 +33,7 @@ class DeduccionEmpleadoController extends Controller
         }
 
         if ($request->filled('tipo_deduccion_id')) {
-            $query->where('tipo_deduccion_id', $request->get('tipo_deduccion_id'));
+            $query->where('tipo_deduccion_id', $request->input('tipo_deduccion_id'));
         }
 
         if ($request->filled('activa')) {
@@ -41,7 +41,7 @@ class DeduccionEmpleadoController extends Controller
         }
 
         if ($request->filled('contrato_id')) {
-            $query->where('contrato_id', $request->get('contrato_id'));
+            $query->where('contrato_id', $request->input('contrato_id'));
         }
 
         $deducciones = $query->orderBy('fecha_inicio', 'desc')
@@ -67,7 +67,7 @@ class DeduccionEmpleadoController extends Controller
         $contratos = [];
 
         if ($request->filled('contrato_id')) {
-            $contrato = Contrato::with('empleado')->find($request->get('contrato_id'));
+            $contrato = Contrato::with('empleado')->find($request->input('contrato_id'));
             if ($contrato) {
                 $contratos = [$contrato];
             }

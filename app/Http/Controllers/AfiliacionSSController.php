@@ -26,7 +26,7 @@ class AfiliacionSSController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->whereHas('contrato.empleado', function ($q) use ($search) {
                 $q->where('primer_nombre', 'ilike', "%{$search}%")
                   ->orWhere('primer_apellido', 'ilike', "%{$search}%")
@@ -35,18 +35,18 @@ class AfiliacionSSController extends Controller
         }
 
         if ($request->filled('operador_ss_id')) {
-            $query->where('operador_ss_id', $request->get('operador_ss_id'));
+            $query->where('operador_ss_id', $request->input('operador_ss_id'));
         }
 
         if ($request->filled('tipo_operador')) {
             $query->whereHas('operadorSS', function ($q) use ($request) {
-                $q->where('tipo', $request->get('tipo_operador'));
+                $q->where('tipo', $request->input('tipo_operador'));
             });
         }
 
         if ($request->filled('empresa_id')) {
             $query->whereHas('contrato', function ($q) use ($request) {
-                $q->where('empresa_id', $request->get('empresa_id'));
+                $q->where('empresa_id', $request->input('empresa_id'));
             });
         }
 
@@ -59,11 +59,11 @@ class AfiliacionSSController extends Controller
         }
 
         if ($request->filled('fecha_inicio')) {
-            $query->whereDate('fecha_inicio', '>=', $request->get('fecha_inicio'));
+            $query->whereDate('fecha_inicio', '>=', $request->input('fecha_inicio'));
         }
 
         if ($request->filled('fecha_fin')) {
-            $query->whereDate('fecha_fin', '<=', $request->get('fecha_fin'));
+            $query->whereDate('fecha_fin', '<=', $request->input('fecha_fin'));
         }
 
         $afiliaciones = $query->orderBy('fecha_inicio', 'desc')
@@ -90,7 +90,7 @@ class AfiliacionSSController extends Controller
     {
         $contrato = null;
         if ($request->filled('contrato_id')) {
-            $contrato = Contrato::with('empleado')->find($request->get('contrato_id'));
+            $contrato = Contrato::with('empleado')->find($request->input('contrato_id'));
         }
 
         $operadores = OperadorSS::where('activo', true)
@@ -271,7 +271,7 @@ class AfiliacionSSController extends Controller
 
         if ($request->filled('empresa_id')) {
             $query->whereHas('contrato', function ($q) use ($request) {
-                $q->where('empresa_id', $request->get('empresa_id'));
+                $q->where('empresa_id', $request->input('empresa_id'));
             });
         }
 

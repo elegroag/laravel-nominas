@@ -29,31 +29,31 @@ class PeriodoNominaController extends Controller
 
         // Filtros
         if ($request->filled('empresa_id')) {
-            $query->porEmpresa($request->get('empresa_id'));
+            $query->porEmpresa($request->input('empresa_id'));
         }
 
         if ($request->filled('tipo')) {
-            $query->porTipo($request->get('tipo'));
+            $query->porTipo($request->input('tipo'));
         }
 
         if ($request->filled('estado')) {
-            $query->where('estado', $request->get('estado'));
+            $query->where('estado', $request->input('estado'));
         }
 
         if ($request->filled('anio')) {
-            $query->porAnio($request->get('anio'));
+            $query->porAnio($request->input('anio'));
         }
 
         if ($request->filled('mes')) {
-            $query->porMes($request->get('mes'));
+            $query->porMes($request->input('mes'));
         }
 
         if ($request->filled('fecha_inicio') && $request->filled('fecha_fin')) {
-            $query->entreFechas($request->get('fecha_inicio'), $request->get('fecha_fin'));
+            $query->entreFechas($request->input('fecha_inicio'), $request->input('fecha_fin'));
         }
 
         if ($request->filled('con_liquidaciones')) {
-            if ($request->get('con_liquidaciones')) {
+            if ($request->input('con_liquidaciones')) {
                 $query->conLiquidaciones();
             } else {
                 $query->whereDoesntHave('liquidaciones');
@@ -61,7 +61,7 @@ class PeriodoNominaController extends Controller
         }
 
         if ($request->filled('con_novedades')) {
-            if ($request->get('con_novedades')) {
+            if ($request->input('con_novedades')) {
                 $query->conNovedades();
             } else {
                 $query->whereDoesntHave('novedades');
@@ -69,8 +69,8 @@ class PeriodoNominaController extends Controller
         }
 
         if ($request->filled('ordenar_por')) {
-            $direccion = $request->get('direccion', 'desc');
-            switch ($request->get('ordenar_por')) {
+            $direccion = $request->input('direccion', 'desc');
+            switch ($request->input('ordenar_por')) {
                 case 'fecha_inicio':
                     $query->orderBy('fecha_inicio', $direccion);
                     break;
@@ -107,8 +107,8 @@ class PeriodoNominaController extends Controller
         return Inertia::render('PeriodosNomina/Index', [
             'periodos' => $periodos,
             'filters' => $request->only([
-                'empresa_id', 'tipo', 'estado', 'anio', 'mes', 
-                'fecha_inicio', 'fecha_fin', 'con_liquidaciones', 
+                'empresa_id', 'tipo', 'estado', 'anio', 'mes',
+                'fecha_inicio', 'fecha_fin', 'con_liquidaciones',
                 'con_novedades', 'ordenar_por', 'direccion'
             ]),
             'empresas' => Empresa::activos()->orderBy('razon_social')->get(),
@@ -123,7 +123,7 @@ class PeriodoNominaController extends Controller
      */
     public function create(Request $request): Response
     {
-        $empresaId = $request->get('empresa_id');
+        $empresaId = $request->input('empresa_id');
 
         return Inertia::render('PeriodosNomina/Create', [
             'empresas' => Empresa::activos()->orderBy('razon_social')->get(),
@@ -146,7 +146,7 @@ class PeriodoNominaController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             $periodo = PeriodoNomina::create($data);
 
             // Validar que no haya solapamiento de fechas
@@ -260,7 +260,7 @@ class PeriodoNominaController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             $periodo->update($data);
 
             // Validar que no haya solapamiento de fechas
@@ -322,7 +322,7 @@ class PeriodoNominaController extends Controller
         try {
             if (!$periodo->puedeEliminar()) {
                 $message = 'No se puede eliminar el período. Tiene liquidaciones o novedades asociadas.';
-                
+
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json([
                         'success' => false,
@@ -373,8 +373,8 @@ class PeriodoNominaController extends Controller
     public function changeStatus(PeriodoNomina $periodo, Request $request): JsonResponse|RedirectResponse
     {
         try {
-            $nuevoEstado = $request->get('estado');
-            
+            $nuevoEstado = $request->input('estado');
+
             switch ($nuevoEstado) {
                 case PeriodoNomina::ESTADO_ABIERTO:
                     $periodo->abrir();
@@ -424,8 +424,8 @@ class PeriodoNominaController extends Controller
     public function createAnnual(Request $request): JsonResponse|RedirectResponse
     {
         try {
-            $empresaId = $request->get('empresa_id');
-            $anio = $request->get('anio', date('Y'));
+            $empresaId = $request->input('empresa_id');
+            $anio = $request->input('anio', date('Y'));
 
             if (!$empresaId) {
                 throw new \Exception('El ID de la empresa es obligatorio.');
@@ -469,9 +469,9 @@ class PeriodoNominaController extends Controller
      */
     public function options(Request $request): JsonResponse
     {
-        $empresaId = $request->get('empresa_id');
-        $soloAbiertos = $request->get('solo_abiertos', false);
-        
+        $empresaId = $request->input('empresa_id');
+        $soloAbiertos = $request->input('solo_abiertos', false);
+
         if (!$empresaId) {
             return response()->json([
                 'success' => false,
@@ -480,7 +480,7 @@ class PeriodoNominaController extends Controller
         }
 
         $query = PeriodoNomina::porEmpresa($empresaId);
-        
+
         if ($soloAbiertos) {
             $query->abiertos();
         }
@@ -507,9 +507,9 @@ class PeriodoNominaController extends Controller
      */
     public function statistics(Request $request): JsonResponse
     {
-        $empresaId = $request->get('empresa_id');
-        $anio = $request->get('anio');
-        
+        $empresaId = $request->input('empresa_id');
+        $anio = $request->input('anio');
+
         if ($empresaId) {
             $stats = PeriodoNomina::getEstadisticasPorEmpresa($empresaId, $anio);
         } else {
@@ -548,15 +548,15 @@ class PeriodoNominaController extends Controller
      */
     public function dashboard(Request $request): JsonResponse
     {
-        $empresaId = $request->get('empresa_id');
-        
+        $empresaId = $request->input('empresa_id');
+
         $query = PeriodoNomina::query();
         if ($empresaId) {
             $query->porEmpresa($empresaId);
         }
 
         $periodos = $query->ordenadosPorFecha()->limit(10)->get();
-        
+
         $dashboard = [
             'total_periodos' => $query->count(),
             'abiertos' => $query->abiertos()->count(),
@@ -650,7 +650,7 @@ class PeriodoNominaController extends Controller
         }
 
         sort($anios, SORT_DESC);
-        
+
         return array_map(function ($anio) {
             return ['value' => $anio, 'label' => (string)$anio];
         }, $anios);

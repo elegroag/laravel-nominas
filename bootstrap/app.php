@@ -8,23 +8,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
         commands: __DIR__ . '/../routes/console.php',
-        health: '/up',
-        then: function () {
-            Route::middleware('web')
-                 ->prefix('conceptos-novedades')
-                 ->group(base_path('routes/web/conceptos_novedades.php'));
-
-            Route::middleware('web')
-                 ->prefix('modulos-principales')
-                 ->group(base_path('routes/web/modulos_principales.php'));
-
-            Route::middleware('web')
-                 ->prefix('liquidaciones')
-                 ->group(base_path('routes/web/liquidaciones.php'));
-        },
+        health: '/up'
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'auth' => \App\Http\Middleware\Authenticate::class,
+            'inertia' => \App\Http\Middleware\HandleInertiaRequests::class
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

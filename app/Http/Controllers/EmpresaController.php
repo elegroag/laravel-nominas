@@ -11,6 +11,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Log;
 
 class EmpresaController extends Controller
 {
@@ -27,7 +28,7 @@ class EmpresaController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function (Builder $q) use ($search) {
                 $q->where('nit', 'like', "%{$search}%")
                   ->orWhere('razon_social', 'like', "%{$search}%");
@@ -35,11 +36,11 @@ class EmpresaController extends Controller
         }
 
         if ($request->filled('activo')) {
-            $query->where('activo', $request->get('activo'));
+            $query->where('activo', $request->input('activo'));
         }
 
         if ($request->filled('codigo_pais')) {
-            $query->where('codigo_pais', $request->get('codigo_pais'));
+            $query->where('codigo_pais', $request->input('codigo_pais'));
         }
 
         $empresas = $query->orderBy('razon_social')->paginate(15);
@@ -86,10 +87,10 @@ class EmpresaController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             // Formatear NIT (eliminar caracteres no numéricos excepto guion)
             $data['nit'] = preg_replace('/[^0-9-]/', '', $data['nit']);
-            
+
             $empresa = Empresa::create($data);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -118,7 +119,7 @@ class EmpresaController extends Controller
                 ->withErrors($e->errors())
                 ->withInput();
         } catch (\Exception $e) {
-            \Log::error('Error al crear empresa', [
+            Log::error('Error al crear empresa', [
                 'error' => $e->getMessage(),
                 'request' => $request->all(),
             ]);
@@ -187,10 +188,10 @@ class EmpresaController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             // Formatear NIT
             $data['nit'] = preg_replace('/[^0-9-]/', '', $data['nit']);
-            
+
             $empresa->update($data);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -219,7 +220,7 @@ class EmpresaController extends Controller
                 ->withErrors($e->errors())
                 ->withInput();
         } catch (\Exception $e) {
-            \Log::error('Error al actualizar empresa', [
+            Log::error('Error al actualizar empresa', [
                 'error' => $e->getMessage(),
                 'empresa_id' => $empresa->id,
                 'request' => $request->all(),
@@ -247,7 +248,7 @@ class EmpresaController extends Controller
         try {
             if (!$empresa->puedeSerEliminada()) {
                 $message = 'No se puede eliminar la empresa. Tiene contratos activos o períodos abiertos.';
-                
+
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json([
                         'success' => false,
@@ -274,7 +275,7 @@ class EmpresaController extends Controller
                 ->with('success', 'Empresa eliminada exitosamente.');
 
         } catch (\Exception $e) {
-            \Log::error('Error al eliminar empresa', [
+            Log::error('Error al eliminar empresa', [
                 'error' => $e->getMessage(),
                 'empresa_id' => $empresa->id,
             ]);
@@ -298,8 +299,8 @@ class EmpresaController extends Controller
     public function toggleStatus(Empresa $empresa, Request $request): JsonResponse|RedirectResponse
     {
         try {
-            $action = $request->get('action', 'toggle');
-            
+            $action = $request->input('action', 'toggle');
+
             if ($action === 'activate') {
                 $empresa->activar();
                 $message = 'Empresa activada exitosamente.';
@@ -368,9 +369,9 @@ class EmpresaController extends Controller
      */
     public function validarNit(Request $request): JsonResponse
     {
-        $nit = $request->get('nit');
+        $nit = $request->input('nit');
         $empresa = new Empresa();
-        
+
         $isValid = $empresa->validarNit($nit);
         $formatted = $empresa->formatearNit($nit);
 
@@ -389,7 +390,7 @@ class EmpresaController extends Controller
     {
         $empresa = new Empresa();
         $rules = $empresa->getReglasValidacion();
-        
+
         if ($empresaId) {
             $rules['nit'] = str_replace(
                 'Rule::unique(\'empresa\')->ignore($this->id)',

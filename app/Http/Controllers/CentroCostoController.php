@@ -29,11 +29,11 @@ class CentroCostoController extends Controller
 
         // Filtros
         if ($request->filled('empresa_id')) {
-            $query->porEmpresa($request->get('empresa_id'));
+            $query->porEmpresa($request->input('empresa_id'));
         }
 
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function (Builder $q) use ($search) {
                 $q->where('codigo', 'like', "%{$search}%")
                   ->orWhere('nombre', 'like', "%{$search}%");
@@ -41,14 +41,14 @@ class CentroCostoController extends Controller
         }
 
         if ($request->filled('activo')) {
-            $query->where('activo', $request->get('activo'));
+            $query->where('activo', $request->input('activo'));
         }
 
         if ($request->filled('padre_id')) {
-            if ($request->get('padre_id') === 'null') {
+            if ($request->input('padre_id') === 'null') {
                 $query->raices();
             } else {
-                $query->dePadre($request->get('padre_id'));
+                $query->dePadre($request->input('padre_id'));
             }
         }
 
@@ -78,7 +78,7 @@ class CentroCostoController extends Controller
      */
     public function create(Request $request): Response
     {
-        $empresaId = $request->get('empresa_id');
+        $empresaId = $request->input('empresa_id');
         $opcionesPadre = [];
 
         if ($empresaId) {
@@ -105,7 +105,7 @@ class CentroCostoController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             $centroCosto = CentroCosto::create($data);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -211,7 +211,7 @@ class CentroCostoController extends Controller
             }
 
             $data = $validator->validated();
-            
+
             $centroCosto->update($data);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -268,7 +268,7 @@ class CentroCostoController extends Controller
         try {
             if (!$centroCosto->puedeSerEliminado()) {
                 $message = 'No se puede eliminar el centro de costo. Tiene centros hijos o contratos asociados.';
-                
+
                 if ($request->expectsJson() || $request->is('api/*')) {
                     return response()->json([
                         'success' => false,
@@ -319,8 +319,8 @@ class CentroCostoController extends Controller
     public function toggleStatus(CentroCosto $centroCosto, Request $request): JsonResponse|RedirectResponse
     {
         try {
-            $action = $request->get('action', 'toggle');
-            
+            $action = $request->input('action', 'toggle');
+
             if ($action === 'activate') {
                 $centroCosto->activar();
                 $message = 'Centro de costo activado exitosamente.';
@@ -364,8 +364,8 @@ class CentroCostoController extends Controller
     public function move(CentroCosto $centroCosto, Request $request): JsonResponse|RedirectResponse
     {
         try {
-            $nuevoPadreId = $request->get('padre_id');
-            
+            $nuevoPadreId = $request->input('padre_id');
+
             $centroCosto->moverHaciaPadre($nuevoPadreId);
 
             if ($request->expectsJson() || $request->is('api/*')) {
@@ -399,8 +399,8 @@ class CentroCostoController extends Controller
      */
     public function tree(Request $request): JsonResponse
     {
-        $empresaId = $request->get('empresa_id');
-        
+        $empresaId = $request->input('empresa_id');
+
         if (!$empresaId) {
             return response()->json([
                 'success' => false,
@@ -421,9 +421,9 @@ class CentroCostoController extends Controller
      */
     public function parentOptions(Request $request): JsonResponse
     {
-        $empresaId = $request->get('empresa_id');
-        $excludeId = $request->get('exclude_id');
-        
+        $empresaId = $request->input('empresa_id');
+        $excludeId = $request->input('exclude_id');
+
         if (!$empresaId) {
             return response()->json([
                 'success' => false,
@@ -447,7 +447,7 @@ class CentroCostoController extends Controller
         $query = CentroCosto::query();
 
         if ($request->filled('empresa_id')) {
-            $query->porEmpresa($request->get('empresa_id'));
+            $query->porEmpresa($request->input('empresa_id'));
         }
 
         $stats = [
@@ -477,7 +477,7 @@ class CentroCostoController extends Controller
     {
         $empresaId = request()->get('empresa_id');
         $centroCosto = new CentroCosto();
-        
+
         return $centroCosto->getReglasValidacion($empresaId);
     }
 

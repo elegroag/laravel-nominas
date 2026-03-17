@@ -110,7 +110,7 @@ class ConceptoEmpresaController extends Controller
             }
 
             $conceptoEmpresa = ConceptoEmpresa::create($request->validated());
-            
+
             return response()->json([
                 'success' => true,
                 'message' => 'Configuración de concepto por empresa creada exitosamente',
@@ -171,7 +171,7 @@ class ConceptoEmpresaController extends Controller
     {
         try {
             $conceptoEmpresa->update($request->validated());
-            
+
             return response()->json([
                 'success' => true,
                 'message' => 'Configuración actualizada exitosamente',
@@ -192,7 +192,7 @@ class ConceptoEmpresaController extends Controller
     {
         try {
             $conceptoEmpresa->delete();
-            
+
             return response()->json([
                 'success' => true,
                 'message' => 'Configuración eliminada exitosamente'
@@ -213,9 +213,9 @@ class ConceptoEmpresaController extends Controller
         try {
             $conceptoEmpresa->activo = !$conceptoEmpresa->activo;
             $conceptoEmpresa->save();
-            
+
             $accion = $conceptoEmpresa->activo ? 'activada' : 'desactivada';
-            
+
             return response()->json([
                 'success' => true,
                 'message' => "Configuración {$accion} exitosamente",
@@ -319,7 +319,7 @@ class ConceptoEmpresaController extends Controller
                         'empresa_id' => $empresaId,
                         'valor_fijo' => $request->valor_fijo,
                         'formula' => $request->formula,
-                        'activo' => $request->get('activo', true),
+                        'activo' => $request->input('activo', true),
                     ]);
 
                     $creadas[] = $configuracion->load('empresa');
@@ -361,10 +361,10 @@ class ConceptoEmpresaController extends Controller
         try {
             $formula = $request->formula;
             $variables = collect($request->variables)->pluck('valor', 'nombre')->toArray();
-            
+
             // Implementar validación básica de fórmula
             $validacion = $this->validarSintaxisFormula($formula, $variables);
-            
+
             if (!$validacion['valida']) {
                 return response()->json([
                     'success' => false,
@@ -375,7 +375,7 @@ class ConceptoEmpresaController extends Controller
 
             // Intentar calcular la fórmula
             $resultado = $this->calcularFormula($formula, $variables);
-            
+
             return response()->json([
                 'success' => true,
                 'message' => 'Fórmula válida',
@@ -433,24 +433,24 @@ class ConceptoEmpresaController extends Controller
     private function validarSintaxisFormula(string $formula, array $variables): array
     {
         $errores = [];
-        
+
         // Verificar variables usadas en la fórmula
         preg_match_all('/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/', $formula, $matches);
-        
+
         foreach ($matches[1] as $variable) {
             if (!in_array($variable, array_keys($variables)) && !in_array($variable, ['+', '-', '*', '/', '(', ')', '.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'])) {
                 $errores[] = "Variable '{$variable}' no definida";
             }
         }
-        
+
         // Verificar paréntesis balanceados
         $abiertos = substr_count($formula, '(');
         $cerrados = substr_count($formula, ')');
-        
+
         if ($abiertos !== $cerrados) {
             $errores[] = "Paréntesis no balanceados";
         }
-        
+
         return [
             'valida' => empty($errores),
             'error' => empty($errores) ? null : implode(', ', $errores),
@@ -467,14 +467,14 @@ class ConceptoEmpresaController extends Controller
         foreach ($variables as $nombre => $valor) {
             $formula = str_replace($nombre, $valor, $formula);
         }
-        
+
         // Evaluar la fórmula de forma segura
         try {
             // Permitir solo operaciones matemáticas básicas
             if (!preg_match('/^[0-9+\-*\/().\s]+$/', $formula)) {
                 throw new \Exception('Fórmula contiene caracteres no permitidos');
             }
-            
+
             return eval("return {$formula};");
         } catch (\Exception $e) {
             throw new \Exception('Error al calcular la fórmula: ' . $e->getMessage());

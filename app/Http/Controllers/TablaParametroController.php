@@ -310,8 +310,8 @@ class TablaParametroController extends Controller
     public function apiSearch(SearchTablaParametroRequest $request): JsonResponse
     {
         try {
-            $termino = $request->get('q', '');
-            $limit = min($request->get('limit', 10), 50);
+            $termino = $request->input('q', '');
+            $limit = min($request->input('limit', 10), 50);
 
             $parametros = TablaParametro::busqueda($termino)
                 ->limit($limit)
@@ -343,8 +343,8 @@ class TablaParametroController extends Controller
     public function apiVigentes(Request $request): JsonResponse
     {
         try {
-            $fecha = $request->get('fecha', now()->toDateString());
-            $clave = $request->get('clave');
+            $fecha = $request->input('fecha', now()->toDateString());
+            $clave = $request->input('clave');
 
             $query = TablaParametro::vigentes($fecha);
 
@@ -408,7 +408,7 @@ class TablaParametroController extends Controller
     public function apiPorVencer(Request $request): JsonResponse
     {
         try {
-            $dias = min($request->get('dias', 30), 365);
+            $dias = min($request->input('dias', 30), 365);
             $parametros = $this->parametroService->getParametrosPorVencer($dias);
 
             return response()->json([
@@ -441,17 +441,17 @@ class TablaParametroController extends Controller
 
         // Filtro de búsqueda
         if ($request->filled('search')) {
-            $query->busqueda($request->get('search'));
+            $query->busqueda($request->input('search'));
         }
 
         // Filtro por clave
         if ($request->filled('clave')) {
-            $query->porClave($request->get('clave'));
+            $query->porClave($request->input('clave'));
         }
 
         // Filtro por estado de vigencia
         if ($request->filled('estado')) {
-            match ($request->get('estado')) {
+            match ($request->input('estado')) {
                 'vigente' => $query->vigentes(),
                 'futuro' => $query->conVigenciaFutura(),
                 'vencido' => $query->conVigenciaVencida(),
@@ -461,7 +461,7 @@ class TablaParametroController extends Controller
 
         // Filtro por tipo de vigencia
         if ($request->filled('vigencia')) {
-            match ($request->get('vigencia')) {
+            match ($request->input('vigencia')) {
                 'indefinida' => $query->sinVigenciaFin(),
                 'definida' => $query->whereNotNull('vigencia_fin'),
                 default => $query,
@@ -469,8 +469,8 @@ class TablaParametroController extends Controller
         }
 
         // Ordenamiento
-        $sortBy = $request->get('sort_by', 'vigencia_ini');
-        $sortDirection = $request->get('sort_direction', 'desc');
+        $sortBy = $request->input('sort_by', 'vigencia_ini');
+        $sortDirection = $request->input('sort_direction', 'desc');
 
         $query->orderBy($sortBy, $sortDirection);
 
@@ -512,9 +512,9 @@ class TablaParametroController extends Controller
     public function apiExport(Request $request): JsonResponse
     {
         try {
-            $format = $request->get('format', 'json');
-            $claves = $request->get('claves', []);
-            $fecha = $request->get('fecha', now()->toDateString());
+            $format = $request->input('format', 'json');
+            $claves = $request->input('claves', []);
+            $fecha = $request->input('fecha', now()->toDateString());
 
             $query = TablaParametro::vigentes($fecha);
 

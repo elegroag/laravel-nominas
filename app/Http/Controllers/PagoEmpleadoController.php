@@ -26,7 +26,7 @@ class PagoEmpleadoController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->whereHas('liquidacionEmpleado.contrato.empleado', function ($q) use ($search) {
                 $q->where('primer_nombre', 'ilike', "%{$search}%")
                   ->orWhere('primer_apellido', 'ilike', "%{$search}%")
@@ -35,22 +35,22 @@ class PagoEmpleadoController extends Controller
         }
 
         if ($request->filled('estado')) {
-            $query->where('estado', $request->get('estado'));
+            $query->where('estado', $request->input('estado'));
         }
 
         if ($request->filled('orden_pago_id')) {
-            $query->where('orden_pago_id', $request->get('orden_pago_id'));
+            $query->where('orden_pago_id', $request->input('orden_pago_id'));
         }
 
         if ($request->filled('empresa_id')) {
             $query->whereHas('ordenPago.liquidacion', function ($q) use ($request) {
-                $q->where('empresa_id', $request->get('empresa_id'));
+                $q->where('empresa_id', $request->input('empresa_id'));
             });
         }
 
         if ($request->filled('banco_id')) {
             $query->whereHas('bancoEmpleado', function ($q) use ($request) {
-                $q->where('banco_id', $request->get('banco_id'));
+                $q->where('banco_id', $request->input('banco_id'));
             });
         }
 
@@ -72,7 +72,7 @@ class PagoEmpleadoController extends Controller
         $ordenPago = null;
         if ($request->filled('orden_pago_id')) {
             $ordenPago = OrdenPago::with(['liquidacion.empresa', 'liquidacion.periodo'])
-                ->find($request->get('orden_pago_id'));
+                ->find($request->input('orden_pago_id'));
         }
 
         return Inertia::render('PagosEmpleado/Create', [
@@ -357,8 +357,8 @@ class PagoEmpleadoController extends Controller
                 'total_pagado' => $totalPagado,
                 'total_pendiente' => $totalPendiente,
                 'promedio_pago' => $pagados > 0 ? round($totalPagado / $pagados, 2) : 0,
-                'tasa_exito' => ($pendientes + $procesados + $pagados + $rechazados) > 0 
-                    ? round(($pagados / ($pendientes + $procesados + $pagados + $rechazados)) * 100, 2) 
+                'tasa_exito' => ($pendientes + $procesados + $pagados + $rechazados) > 0
+                    ? round(($pagados / ($pendientes + $procesados + $pagados + $rechazados)) * 100, 2)
                     : 0,
             ]
         ]);

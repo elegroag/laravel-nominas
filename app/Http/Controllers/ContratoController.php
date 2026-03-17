@@ -35,7 +35,7 @@ class ContratoController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function (Builder $q) use ($search) {
                 $q->whereHas('empleado', function (Builder $subQ) use ($search) {
                     $subQ->where('primer_nombre', 'like', "%{$search}%")
@@ -54,47 +54,47 @@ class ContratoController extends Controller
         }
 
         if ($request->filled('empresa_id')) {
-            $query->where('empresa_id', $request->get('empresa_id'));
+            $query->where('empresa_id', $request->input('empresa_id'));
         }
 
         if ($request->filled('cargo_id')) {
-            $query->where('cargo_id', $request->get('cargo_id'));
+            $query->where('cargo_id', $request->input('cargo_id'));
         }
 
         if ($request->filled('centro_costo_id')) {
-            $query->where('centro_costo_id', $request->get('centro_costo_id'));
+            $query->where('centro_costo_id', $request->input('centro_costo_id'));
         }
 
         if ($request->filled('tipo_contrato_id')) {
-            $query->where('tipo_contrato_id', $request->get('tipo_contrato_id'));
+            $query->where('tipo_contrato_id', $request->input('tipo_contrato_id'));
         }
 
         if ($request->filled('estado')) {
-            $query->where('estado', $request->get('estado'));
+            $query->where('estado', $request->input('estado'));
         }
 
         if ($request->filled('tipo_salario')) {
-            $query->where('tipo_salario', $request->get('tipo_salario'));
+            $query->where('tipo_salario', $request->input('tipo_salario'));
         }
 
         if ($request->filled('fecha_ingreso_desde')) {
-            $query->where('fecha_ingreso', '>=', $request->get('fecha_ingreso_desde'));
+            $query->where('fecha_ingreso', '>=', $request->input('fecha_ingreso_desde'));
         }
 
         if ($request->filled('fecha_ingreso_hasta')) {
-            $query->where('fecha_ingreso', '<=', $request->get('fecha_ingreso_hasta'));
+            $query->where('fecha_ingreso', '<=', $request->input('fecha_ingreso_hasta'));
         }
 
         if ($request->filled('salario_min')) {
-            $query->where('salario_base', '>=', $request->get('salario_min'));
+            $query->where('salario_base', '>=', $request->input('salario_min'));
         }
 
         if ($request->filled('salario_max')) {
-            $query->where('salario_base', '<=', $request->get('salario_max'));
+            $query->where('salario_base', '<=', $request->input('salario_max'));
         }
 
         if ($request->filled('vigentes')) {
-            if ($request->get('vigentes') === 'si') {
+            if ($request->input('vigentes') === 'si') {
                 $query->where(function (Builder $q) {
                     $q->whereNull('fecha_fin')
                       ->orWhere('fecha_fin', '>=', now());
@@ -147,9 +147,9 @@ class ContratoController extends Controller
         return Inertia::render('Contratos/Index', [
             'contratos' => $contratos,
             'filters' => $request->only([
-                'search', 'empresa_id', 'cargo_id', 'centro_costo_id', 
-                'tipo_contrato_id', 'estado', 'tipo_salario', 
-                'fecha_ingreso_desde', 'fecha_ingreso_hasta', 
+                'search', 'empresa_id', 'cargo_id', 'centro_costo_id',
+                'tipo_contrato_id', 'estado', 'tipo_salario',
+                'fecha_ingreso_desde', 'fecha_ingreso_hasta',
                 'salario_min', 'salario_max', 'vigentes'
             ]),
             'empresas' => $empresas,
@@ -237,7 +237,7 @@ class ContratoController extends Controller
 
         } catch (\Exception $e) {
             \DB::rollBack();
-            
+
             return redirect()
                 ->back()
                 ->withInput()
@@ -367,7 +367,7 @@ class ContratoController extends Controller
 
         } catch (\Exception $e) {
             \DB::rollBack();
-            
+
             return redirect()
                 ->back()
                 ->withInput()
@@ -440,7 +440,7 @@ class ContratoController extends Controller
 
         } catch (\Exception $e) {
             \DB::rollBack();
-            
+
             return redirect()
                 ->back()
                 ->withErrors(['error' => 'Error al cambiar el estado del contrato: ' . $e->getMessage()]);
@@ -452,8 +452,8 @@ class ContratoController extends Controller
      */
     public function search(Request $request): JsonResponse
     {
-        $search = $request->get('q');
-        
+        $search = $request->input('q');
+
         if (empty($search) || strlen($search) < 3) {
             return response()->json(['data' => []]);
         }

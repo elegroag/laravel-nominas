@@ -19,7 +19,7 @@ class OperadorSSController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('codigo', 'ilike', "%{$search}%")
                   ->orWhere('nombre', 'ilike', "%{$search}%");
@@ -27,7 +27,7 @@ class OperadorSSController extends Controller
         }
 
         if ($request->filled('tipo')) {
-            $query->where('tipo', $request->get('tipo'));
+            $query->where('tipo', $request->input('tipo'));
         }
 
         if ($request->filled('activo')) {
@@ -176,7 +176,7 @@ class OperadorSSController extends Controller
         $query = OperadorSS::where('activo', true);
 
         if ($request->filled('tipo')) {
-            $query->where('tipo', $request->get('tipo'));
+            $query->where('tipo', $request->input('tipo'));
         }
 
         $operadores = $query->orderBy('tipo')
@@ -228,7 +228,7 @@ class OperadorSSController extends Controller
     public function apiToggleStatus(Request $request, OperadorSS $operadorSS): JsonResponse
     {
         $nuevoEstado = !$operadorSS->activo;
-        
+
         // Si se intenta desactivar, verificar afiliaciones activas
         if (!$nuevoEstado && $operadorSS->afiliaciones()->whereNull('fecha_fin')->exists()) {
             return response()->json([
@@ -268,7 +268,7 @@ class OperadorSSController extends Controller
             if (empty($linea)) continue;
 
             $datos = str_getcsv($linea);
-            
+
             if (count($datos) < 3) {
                 $errores[] = "Línea " . ($i + 1) . ": Formato incorrecto (se requieren tipo, código, nombre)";
                 continue;
@@ -310,13 +310,13 @@ class OperadorSSController extends Controller
         }
 
         if ($request->filled('tipo')) {
-            $query->where('tipo', $request->get('tipo'));
+            $query->where('tipo', $request->input('tipo'));
         }
 
         $operadores = $query->orderBy('tipo')->orderBy('nombre')->get();
 
         $csv = "tipo,codigo,nombre,activo\n";
-        
+
         foreach ($operadores as $operador) {
             $csv .= sprintf("%s,%s,%s,%s\n",
                 $operador->tipo,
@@ -328,12 +328,12 @@ class OperadorSSController extends Controller
 
         $nombreArchivo = 'operadores_ss_' . date('YmdHis') . '.csv';
         $rutaArchivo = storage_path('app/exports/' . $nombreArchivo);
-        
+
         // Asegurar que el directorio exista
         if (!is_dir(dirname($rutaArchivo))) {
             mkdir(dirname($rutaArchivo), 0755, true);
         }
-        
+
         file_put_contents($rutaArchivo, $csv);
 
         return response()->json([

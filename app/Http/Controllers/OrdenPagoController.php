@@ -28,7 +28,7 @@ class OrdenPagoController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->whereHas('liquidacion', function ($q) use ($search) {
                 $q->where('id', 'ilike', "%{$search}%")
                   ->orWhereHas('empresa', function ($subQ) use ($search) {
@@ -38,25 +38,25 @@ class OrdenPagoController extends Controller
         }
 
         if ($request->filled('estado')) {
-            $query->where('estado', $request->get('estado'));
+            $query->where('estado', $request->input('estado'));
         }
 
         if ($request->filled('empresa_id')) {
             $query->whereHas('liquidacion', function ($q) use ($request) {
-                $q->where('empresa_id', $request->get('empresa_id'));
+                $q->where('empresa_id', $request->input('empresa_id'));
             });
         }
 
         if ($request->filled('fecha_inicio')) {
-            $query->whereDate('fecha_pago', '>=', $request->get('fecha_inicio'));
+            $query->whereDate('fecha_pago', '>=', $request->input('fecha_inicio'));
         }
 
         if ($request->filled('fecha_fin')) {
-            $query->whereDate('fecha_pago', '<=', $request->get('fecha_fin'));
+            $query->whereDate('fecha_pago', '<=', $request->input('fecha_fin'));
         }
 
         if ($request->filled('liquidacion_id')) {
-            $query->where('liquidacion_id', $request->get('liquidacion_id'));
+            $query->where('liquidacion_id', $request->input('liquidacion_id'));
         }
 
         $ordenes = $query->orderBy('created_at', 'desc')
@@ -77,7 +77,7 @@ class OrdenPagoController extends Controller
         $liquidacion = null;
         if ($request->filled('liquidacion_id')) {
             $liquidacion = Liquidacion::with(['empresa', 'periodo', 'liquidacionesEmpleado'])
-                ->find($request->get('liquidacion_id'));
+                ->find($request->input('liquidacion_id'));
         }
 
         return Inertia::render('OrdenesPago/Create', [
@@ -218,7 +218,7 @@ class OrdenPagoController extends Controller
 
         // Eliminar pagos asociados
         $ordenPago->pagosEmpleado()->delete();
-        
+
         $ordenPago->delete();
 
         return response()->json([
@@ -240,16 +240,16 @@ class OrdenPagoController extends Controller
         }
 
         $contenidoACH = $this->generarContenidoACH($ordenPago);
-        
+
         // Guardar el archivo ACH
         $nombreArchivo = 'ACH_' . $ordenPago->id . '_' . date('YmdHis') . '.txt';
         $rutaArchivo = storage_path('app/archivos/ach/' . $nombreArchivo);
-        
+
         // Asegurar que el directorio exista
         if (!is_dir(dirname($rutaArchivo))) {
             mkdir(dirname($rutaArchivo), 0755, true);
         }
-        
+
         file_put_contents($rutaArchivo, $contenidoACH);
 
         // Actualizar la orden de pago
@@ -307,7 +307,7 @@ class OrdenPagoController extends Controller
         }
 
         $rutaArchivo = storage_path('app/archivos/ach/' . $ordenPago->archivo_ach);
-        
+
         if (!file_exists($rutaArchivo)) {
             return response()->json([
                 'success' => false,

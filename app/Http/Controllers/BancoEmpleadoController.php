@@ -24,7 +24,7 @@ class BancoEmpleadoController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function (Builder $q) use ($search) {
                 $q->whereHas('empleado', function (Builder $subQ) use ($search) {
                     $subQ->where('primer_nombre', 'like', "%{$search}%")
@@ -39,19 +39,19 @@ class BancoEmpleadoController extends Controller
         }
 
         if ($request->filled('empleado_id')) {
-            $query->where('empleado_id', $request->get('empleado_id'));
+            $query->where('empleado_id', $request->input('empleado_id'));
         }
 
         if ($request->filled('banco_codigo')) {
-            $query->where('banco_codigo', $request->get('banco_codigo'));
+            $query->where('banco_codigo', $request->input('banco_codigo'));
         }
 
         if ($request->filled('tipo_cuenta')) {
-            $query->where('tipo_cuenta', $request->get('tipo_cuenta'));
+            $query->where('tipo_cuenta', $request->input('tipo_cuenta'));
         }
 
         if ($request->filled('principal')) {
-            $query->where('principal', $request->get('principal'));
+            $query->where('principal', $request->input('principal'));
         }
 
         $bancosEmpleado = $query->orderBy('empleado_id')
@@ -243,7 +243,7 @@ class BancoEmpleadoController extends Controller
 
         } catch (\Exception $e) {
             \DB::rollBack();
-            
+
             return redirect()
                 ->back()
                 ->withInput()
@@ -395,7 +395,7 @@ class BancoEmpleadoController extends Controller
 
         } catch (\Exception $e) {
             \DB::rollBack();
-            
+
             return redirect()
                 ->back()
                 ->withInput()
@@ -463,7 +463,7 @@ class BancoEmpleadoController extends Controller
 
         } catch (\Exception $e) {
             \DB::rollBack();
-            
+
             return redirect()
                 ->back()
                 ->withErrors(['error' => 'Error al marcar la cuenta como principal: ' . $e->getMessage()]);
@@ -475,8 +475,8 @@ class BancoEmpleadoController extends Controller
      */
     public function search(Request $request): JsonResponse
     {
-        $search = $request->get('q');
-        
+        $search = $request->input('q');
+
         if (empty($search) || strlen($search) < 3) {
             return response()->json(['data' => []]);
         }

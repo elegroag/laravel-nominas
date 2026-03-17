@@ -35,7 +35,7 @@ class EmpleadoController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->where(function (Builder $q) use ($search) {
                 $q->where('primer_nombre', 'like', "%{$search}%")
                   ->orWhere('segundo_nombre', 'like', "%{$search}%")
@@ -47,27 +47,27 @@ class EmpleadoController extends Controller
         }
 
         if ($request->filled('tipo_doc')) {
-            $query->where('tipo_doc', $request->get('tipo_doc'));
+            $query->where('tipo_doc', $request->input('tipo_doc'));
         }
 
         if ($request->filled('genero')) {
-            $query->where('genero', $request->get('genero'));
+            $query->where('genero', $request->input('genero'));
         }
 
         if ($request->filled('empresa_id')) {
             $query->whereHas('contratoActivo', function (Builder $q) use ($request) {
-                $q->where('empresa_id', $request->get('empresa_id'));
+                $q->where('empresa_id', $request->input('empresa_id'));
             });
         }
 
         if ($request->filled('cargo_id')) {
             $query->whereHas('contratoActivo', function (Builder $q) use ($request) {
-                $q->where('cargo_id', $request->get('cargo_id'));
+                $q->where('cargo_id', $request->input('cargo_id'));
             });
         }
 
         if ($request->filled('tiene_contrato')) {
-            if ($request->get('tiene_contrato') === 'con') {
+            if ($request->input('tiene_contrato') === 'con') {
                 $query->whereHas('contratoActivo');
             } else {
                 $query->whereDoesntHave('contratoActivo');
@@ -75,7 +75,7 @@ class EmpleadoController extends Controller
         }
 
         if ($request->filled('con_email')) {
-            if ($request->get('con_email') === 'si') {
+            if ($request->input('con_email') === 'si') {
                 $query->conEmail();
             } else {
                 $query->where(function (Builder $q) {
@@ -324,7 +324,7 @@ class EmpleadoController extends Controller
      */
     public function search(Request $request): JsonResponse
     {
-        $search = $request->get('q');
+        $search = $request->input('q');
 
         if (empty($search) || strlen($search) < 3) {
             return response()->json(['data' => []]);
@@ -888,8 +888,8 @@ class EmpleadoController extends Controller
     public function export(Request $request): JsonResponse
     {
         try {
-            $format = $request->get('format', 'excel');
-            $filters = $request->get('filters', []);
+            $format = $request->input('format', 'excel');
+            $filters = $request->input('filters', []);
 
             // Aquí iría la lógica de exportación
             // Por ahora retornamos una respuesta de éxito
@@ -1223,8 +1223,8 @@ class EmpleadoController extends Controller
      */
     public function globalSearch(Request $request): JsonResponse
     {
-        $query = $request->get('q', '');
-        $limit = $request->get('limit', 10);
+        $query = $request->input('q', '');
+        $limit = $request->input('limit', 10);
 
         $results = [];
 
@@ -1262,8 +1262,8 @@ class EmpleadoController extends Controller
      */
     public function searchEmpleados(Request $request): JsonResponse
     {
-        $query = $request->get('q', '');
-        $limit = $request->get('limit', 20);
+        $query = $request->input('q', '');
+        $limit = $request->input('limit', 20);
 
         $empleados = Empleado::where(function ($q) use ($query) {
                 $q->where('primer_nombre', 'like', '%' . $query . '%')
@@ -1288,8 +1288,8 @@ class EmpleadoController extends Controller
     public function generateReportEmpleados(Request $request): JsonResponse
     {
         try {
-            $format = $request->get('format', 'excel');
-            $filters = $request->get('filters', []);
+            $format = $request->input('format', 'excel');
+            $filters = $request->input('filters', []);
 
             // Aquí iría la lógica de generación de reportes
             return response()->json([
@@ -1510,8 +1510,8 @@ class EmpleadoController extends Controller
      */
     public function suggestions(Request $request): JsonResponse
     {
-        $query = $request->get('q', '');
-        $limit = $request->get('limit', 5);
+        $query = $request->input('q', '');
+        $limit = $request->input('limit', 5);
 
         $suggestions = [];
 
@@ -1563,12 +1563,12 @@ class EmpleadoController extends Controller
         }
 
         // Ordenamiento
-        $sortBy = $request->get('sort_by', 'primer_apellido');
-        $sortOrder = $request->get('sort_order', 'asc');
+        $sortBy = $request->input('sort_by', 'primer_apellido');
+        $sortOrder = $request->input('sort_order', 'asc');
         $query->orderBy($sortBy, $sortOrder);
 
         // Paginación
-        $perPage = $request->get('per_page', 15);
+        $perPage = $request->input('per_page', 15);
         $empleados = $query->paginate($perPage);
 
         return response()->json([

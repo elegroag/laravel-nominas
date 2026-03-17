@@ -29,33 +29,33 @@ class LiquidacionSSController extends Controller
 
         // Filtros
         if ($request->filled('search')) {
-            $search = $request->get('search');
+            $search = $request->input('search');
             $query->whereHas('empresa', function ($q) use ($search) {
                 $q->where('razon_social', 'ilike', "%{$search}%");
             });
         }
 
         if ($request->filled('estado')) {
-            $query->where('estado', $request->get('estado'));
+            $query->where('estado', $request->input('estado'));
         }
 
         if ($request->filled('empresa_id')) {
-            $query->where('empresa_id', $request->get('empresa_id'));
+            $query->where('empresa_id', $request->input('empresa_id'));
         }
 
         if ($request->filled('periodo_id')) {
-            $query->where('periodo_id', $request->get('periodo_id'));
+            $query->where('periodo_id', $request->input('periodo_id'));
         }
 
         if ($request->filled('fecha_inicio')) {
             $query->whereHas('periodo', function ($q) use ($request) {
-                $q->whereDate('fecha_inicio', '>=', $request->get('fecha_inicio'));
+                $q->whereDate('fecha_inicio', '>=', $request->input('fecha_inicio'));
             });
         }
 
         if ($request->filled('fecha_fin')) {
             $query->whereHas('periodo', function ($q) use ($request) {
-                $q->whereDate('fecha_fin', '<=', $request->get('fecha_fin'));
+                $q->whereDate('fecha_fin', '<=', $request->input('fecha_fin'));
             });
         }
 
@@ -76,13 +76,13 @@ class LiquidacionSSController extends Controller
     {
         $empresa = null;
         $periodo = null;
-        
+
         if ($request->filled('empresa_id')) {
-            $empresa = Empresa::find($request->get('empresa_id'));
+            $empresa = Empresa::find($request->input('empresa_id'));
         }
-        
+
         if ($request->filled('periodo_id')) {
-            $periodo = PeriodoNomina::find($request->get('periodo_id'));
+            $periodo = PeriodoNomina::find($request->input('periodo_id'));
         }
 
         return Inertia::render('LiquidacionesSS/Create', [
@@ -353,16 +353,16 @@ class LiquidacionSSController extends Controller
         }
 
         $contenidoPILA = $this->generarContenidoPILA($liquidacionSS);
-        
+
         // Guardar el archivo PILA
         $nombreArchivo = 'PILA_' . $liquidacionSS->empresa_id . '_' . $liquidacionSS->periodo_id . '_' . date('YmdHis') . '.txt';
         $rutaArchivo = storage_path('app/archivos/pila/' . $nombreArchivo);
-        
+
         // Asegurar que el directorio exista
         if (!is_dir(dirname($rutaArchivo))) {
             mkdir(dirname($rutaArchivo), 0755, true);
         }
-        
+
         file_put_contents($rutaArchivo, $contenidoPILA);
 
         // Actualizar la liquidación
@@ -430,7 +430,7 @@ class LiquidacionSSController extends Controller
         }
 
         $rutaArchivo = storage_path('app/archivos/pila/' . $liquidacionSS->archivo_pila);
-        
+
         if (!file_exists($rutaArchivo)) {
             return response()->json([
                 'success' => false,
