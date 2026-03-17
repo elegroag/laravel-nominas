@@ -43,7 +43,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => true,
                 'ultimo_acceso' => now(),
                 'rol_id' => $rolAdmin->id,
-                'empleado_id' => null,
             ],
             [
                 'username' => 'jadmin',
@@ -52,7 +51,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => true,
                 'ultimo_acceso' => now()->subMinutes(30),
                 'rol_id' => $rolAdmin->id,
-                'empleado_id' => null,
             ],
             [
                 'username' => 'contador1',
@@ -61,7 +59,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => true,
                 'ultimo_acceso' => now()->subHours(2),
                 'rol_id' => $rolContador->id,
-                'empleado_id' => null,
             ],
             [
                 'username' => 'contador2',
@@ -70,7 +67,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => true,
                 'ultimo_acceso' => now()->subDays(1),
                 'rol_id' => $rolContador->id,
-                'empleado_id' => null,
             ],
             [
                 'username' => 'empleado1',
@@ -79,7 +75,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => true,
                 'ultimo_acceso' => now()->subHours(5),
                 'rol_id' => $rolEmpleado->id,
-                'empleado_id' => null,
             ],
             [
                 'username' => 'empleado2',
@@ -88,7 +83,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => true,
                 'ultimo_acceso' => now()->subDays(2),
                 'rol_id' => $rolEmpleado->id,
-                'empleado_id' => null,
             ],
             [
                 'username' => 'empleado3',
@@ -97,7 +91,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => false, // Usuario inactivo para pruebas
                 'ultimo_acceso' => now()->subDays(7),
                 'rol_id' => $rolEmpleado->id,
-                'empleado_id' => null,
             ],
             [
                 'username' => 'supervisor',
@@ -106,7 +99,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => true,
                 'ultimo_acceso' => now()->subMinutes(15),
                 'rol_id' => $rolEmpleado->id,
-                'empleado_id' => null,
             ],
             [
                 'username' => 'gerente',
@@ -115,7 +107,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => true,
                 'ultimo_acceso' => now()->subHours(1),
                 'rol_id' => $rolEmpleado->id,
-                'empleado_id' => null,
             ],
             [
                 'username' => 'demo',
@@ -124,7 +115,6 @@ class UsuarioSeeder extends Seeder
                 'activo' => true,
                 'ultimo_acceso' => now()->subMinutes(45),
                 'rol_id' => $rolEmpleado->id,
-                'empleado_id' => null,
             ],
         ];
 

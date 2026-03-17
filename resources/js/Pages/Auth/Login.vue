@@ -14,7 +14,7 @@ defineProps({
 });
 
 const form = useForm({
-    username: "",
+    email: "",
     password: "",
     remember: false,
 });
@@ -27,6 +27,8 @@ const submit = () => {
         onFinish: () => form.reset("password"),
     });
 };
+
+const password_request = route("password.request");
 </script>
 
 <template>
@@ -43,17 +45,17 @@ const submit = () => {
 
         <form @submit.prevent="submit">
             <div>
-                <InputLabel for="username" value="Usuario" />
+                <InputLabel for="email" value="Correo Electrónico" />
                 <TextInput
-                    id="username"
-                    v-model="form.username"
-                    type="text"
+                    id="email"
+                    v-model="form.email"
+                    type="email"
                     class="mt-1 block w-full"
                     required
                     autofocus
-                    autocomplete="username"
+                    autocomplete="email"
                 />
-                <InputError class="mt-2" :message="form.errors.username" />
+                <InputError class="mt-2" :message="form.errors.email" />
             </div>
 
             <div class="mt-4">
@@ -81,7 +83,7 @@ const submit = () => {
             <div class="mt-4 flex items-center justify-end">
                 <Link
                     v-if="canResetPassword"
-                    :href="route('password.request')"
+                    :href="password_request"
                     class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                     ¿Olvidaste tu contraseña?

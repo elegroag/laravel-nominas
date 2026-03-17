@@ -12,6 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class BancoEmpleadoController extends Controller
 {
@@ -215,7 +216,7 @@ class BancoEmpleadoController extends Controller
         ]);
 
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             // Validar que el número de cuenta no exista para el mismo empleado
             $existe = BancoEmpleado::where('empleado_id', $validated['empleado_id'])
@@ -235,14 +236,14 @@ class BancoEmpleadoController extends Controller
             // Crear cuenta bancaria
             $bancoEmpleado = BancoEmpleado::create($validated);
 
-            \DB::commit();
+            DB::commit();
 
             return redirect()
                 ->route('bancos-empleado.show', $bancoEmpleado)
                 ->with('success', 'Cuenta bancaria creada exitosamente');
 
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
 
             return redirect()
                 ->back()
@@ -354,7 +355,7 @@ class BancoEmpleadoController extends Controller
         ]);
 
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             // Validar cambio de empleado
             if ($bancoEmpleado->empleado_id != $validated['empleado_id']) {
@@ -387,14 +388,14 @@ class BancoEmpleadoController extends Controller
 
             $bancoEmpleado->update($validated);
 
-            \DB::commit();
+            DB::commit();
 
             return redirect()
                 ->route('bancos-empleado.show', $bancoEmpleado)
                 ->with('success', 'Cuenta bancaria actualizada exitosamente');
 
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
 
             return redirect()
                 ->back()
@@ -445,7 +446,7 @@ class BancoEmpleadoController extends Controller
     public function marcarComoPrincipal(Request $request, BancoEmpleado $bancoEmpleado): RedirectResponse
     {
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             // Desmarcar otras cuentas del empleado
             BancoEmpleado::where('empleado_id', $bancoEmpleado->empleado_id)
@@ -455,14 +456,14 @@ class BancoEmpleadoController extends Controller
             // Marcar esta como principal
             $bancoEmpleado->marcarComoPrincipal();
 
-            \DB::commit();
+            DB::commit();
 
             return redirect()
                 ->route('bancos-empleado.show', $bancoEmpleado)
                 ->with('success', 'Cuenta marcada como principal exitosamente');
 
         } catch (\Exception $e) {
-            \DB::rollBack();
+            DB::rollBack();
 
             return redirect()
                 ->back()
